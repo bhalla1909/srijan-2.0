@@ -1,0 +1,1655 @@
+<!-- <html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+            margin-bottom: 30px;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .event-form {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-col {
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            outline: none;
+        }
+
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .file-upload {
+            margin-top: 20px;
+        }
+
+        .preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .image-preview {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid var(--light);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .video-preview-container {
+            width: 200px;
+            position: relative;
+            display: none;
+        }
+
+        .video-preview {
+            width: 100%;
+            border-radius: 8px;
+            border: 2px solid var(--light);
+        }
+
+        .video-name {
+            font-size: 0.8rem;
+            margin-top: 5px;
+            text-align: center;
+            color: var(--dark);
+            word-break: break-all;
+        }
+
+        .upload-btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background: var(--secondary);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            text-align: center;
+            margin-top: 10px;
+            margin-right: 10px;
+        }
+
+        .upload-btn:hover {
+            background: #2980b9;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .submit-btn, .add-more-btn, .update-btn {
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .submit-btn {
+            background: var(--success);
+            color: white;
+        }
+
+        .submit-btn:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+        }
+
+        .update-btn {
+            background: var(--primary);
+            color: white;
+        }
+
+        .update-btn:hover {
+            background: #3a56d8;
+            transform: translateY(-2px);
+        }
+
+        .add-more-btn {
+            background: var(--secondary);
+            color: white;
+            display: none;
+        }
+
+        .add-more-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .events-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .event-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+
+        .event-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .event-images {
+            display: flex;
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .event-image {
+            flex: 1;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .event-image:hover {
+            transform: scale(1.05);
+        }
+
+        .event-content {
+            padding: 20px;
+        }
+
+        .event-name {
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+
+        .event-club {
+            color: var(--primary);
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .event-date {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .event-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+            color: #34495e;
+        }
+
+        .event-description {
+            margin-bottom: 15px;
+            color: #34495e;
+            font-size: 0.95rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .event-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .edit-btn {
+            background: var(--primary);
+            color: white;
+        }
+
+        .edit-btn:hover {
+            background: #3a56d8;
+        }
+
+        .delete-btn {
+            background: var(--accent);
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+
+        .word-count {
+            font-size: 0.8rem;
+            color: #95a5a6;
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        .no-events {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            grid-column: 1 / -1;
+            padding: 40px 0;
+        }
+
+        /* Message display styles */
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .file-counter {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+            .events-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <% if (success) { %>
+            <div class="alert alert-success">
+              <%= success %>
+            </div>
+          <% } %>
+          
+          <% if (error) { %>
+            <div class="alert alert-danger">
+              <%= error %>
+            </div>
+          <% } %>
+
+        <form action="/event/event" method="POST" enctype="multipart/form-data" id="eventForm">
+            <input type="hidden" id="eventId" name="eventId">
+            <div class="form-group">
+                <label for="club_name">Club Name</label>
+                <input type="text" id="club_name" name="club_name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="eventname">Event Name</label>
+                <input type="text" id="eventname" name="eventname" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="faculty_coordinator">Faculty Coordinator</label>
+                        <input type="text" id="faculty_coordinator" name="faculty_coordinator" required>
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="president">Club President</label>
+                        <input type="text" id="president" name="president" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="members_count">Members Count</label>
+                        <input type="number" id="members_count" name="members_count" min="1" required>
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="date">Event Date</label>
+                        <input type="date" id="date" name="date" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="clubdescription">Club Description (Max 500 words)</label>
+                <textarea id="clubdescription" name="clubdescription" maxlength="3000" required></textarea>
+                <div class="word-count"><span id="clubDescCount">0</span>/500 words</div>
+            </div>
+
+            <div class="form-group">
+                <label for="activities">Activities Description (Max 500 words)</label>
+                <textarea id="activities" name="activities" maxlength="3000" required></textarea>
+                <div class="word-count"><span id="activitiesCount">0</span>/500 words</div>
+            </div>
+
+            <div class="form-group file-upload">
+                <label>Event Pictures (Max 5 images)</label>
+                <input type="file" id="pictures" name="picture" class="file-input" accept="image/*" multiple>
+                <label for="pictures" class="upload-btn">
+                    <i class="fas fa-images"></i> Choose Pictures
+                </label>
+                <div class="file-counter"><span id="pictureCount">0</span>/5 pictures selected</div>
+                <div class="preview-container" id="imagePreviewContainer"></div>
+            </div>
+
+            <div class="form-group file-upload">
+                <label>Event Videos (Max 2 videos, 2MB each)</label>
+                <input type="file" id="videos" name="video" class="file-input" accept="video/*" multiple>
+                <label for="videos" class="upload-btn">
+                    <i class="fas fa-video"></i> Choose Videos
+                </label>
+                <div class="file-counter"><span id="videoCount">0</span>/2 videos selected</div>
+                <div class="preview-container" id="videoPreviewContainer"></div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+                <i class="fas fa-save"></i> Save Event
+            </button>
+
+            <button type="button" class="add-more-btn" id="addMoreBtn">
+                <i class="fas fa-plus"></i> Add Another Event
+            </button>
+        </form>
+
+        <h2 style="margin-bottom: 20px; color: var(--dark);">Upcoming & Past Events</h2>
+        <div class="events-list" id="eventsList">
+            <% if (events && events.length === 0) { %>
+                <div class="no-events">No events added yet</div>
+            <% } else { %>
+                <% events.forEach(event => { %>
+                    <div class="event-card" data-id="<%= event.id %>">
+                        <div class="event-images">
+                            <% if (event.pictures && JSON.parse(event.pictures).length > 0) { %>
+                                <% JSON.parse(event.pictures).slice(0, 3).forEach(pic => { %>
+                                    <img src="<%= pic.path %>" alt="Event image" class="event-image">
+                                <% }); %>
+                            <% } else { %>
+                                <img src="https://via.placeholder.com/400x200?text=No+Image" alt="No image" class="event-image">
+                            <% } %>
+                        </div>
+                        <div class="event-content">
+                            <h3 class="event-name"><%= event.eventname %></h3>
+                            <div class="event-club"><%= event.club_name %></div>
+                            <div class="event-date"><%= new Date(event.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) %></div>
+                            <div class="event-meta">
+                                <div class="meta-item">
+                                    <i class="fas fa-user-tie"></i> <%= event.faculty_coordinator %>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="fas fa-users"></i> <%= event.members_count %> members
+                                </div>
+                            </div>
+                            <div class="event-description"><%= event.clubdescription %></div>
+                            <div class="event-actions">
+                                <button class="action-btn edit-btn" data-id="<%= event.id %>">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <form action="/event/<%= event.id %>?_method=DELETE" method="POST">
+                                    <button type="submit" class="btn btn-danger">Delete</button>
+                                  </form>
+                            </div>
+                        </div>
+                    </div>
+                <% }); %>
+            <% } %>
+        </div>
+    </div>
+
+    <script>
+        // Image preview functionality
+        document.getElementById('pictures').addEventListener('change', function() {
+            const files = this.files;
+            const container = document.getElementById('imagePreviewContainer');
+            container.innerHTML = '';
+            
+            if (files.length > 5) {
+                alert('You can upload a maximum of 5 pictures');
+                this.value = '';
+                document.getElementById('pictureCount').textContent = '0';
+                return;
+            }
+            
+            document.getElementById('pictureCount').textContent = files.length;
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        img.className = 'image-preview';
+                        img.style.display = 'block';
+                        container.appendChild(img);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+        });
+
+        // Video preview functionality
+        document.getElementById('videos').addEventListener('change', function() {
+            const files = this.files;
+            const container = document.getElementById('videoPreviewContainer');
+            container.innerHTML = '';
+            
+            if (files.length > 2) {
+                alert('You can upload a maximum of 2 videos');
+                this.value = '';
+                document.getElementById('videoCount').textContent = '0';
+                return;
+            }
+            
+            let totalSize = 0;
+            for (let i = 0; i < files.length; i++) {
+                totalSize += files[i].size;
+            }
+            
+            if (totalSize > 2 * 1024 * 1024) { // 2MB in bytes
+                alert('Total videos size should not exceed 2MB');
+                this.value = '';
+                document.getElementById('videoCount').textContent = '0';
+                return;
+            }
+            
+            document.getElementById('videoCount').textContent = files.length;
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                if (file.type.startsWith('video/')) {
+                    const videoContainer = document.createElement('div');
+                    videoContainer.className = 'video-preview-container';
+                    
+                    const video = document.createElement('video');
+                    video.src = URL.createObjectURL(file);
+                    video.controls = true;
+                    video.className = 'video-preview';
+                    
+                    const name = document.createElement('div');
+                    name.className = 'video-name';
+                    name.textContent = file.name;
+                    
+                    videoContainer.appendChild(video);
+                    videoContainer.appendChild(name);
+                    videoContainer.style.display = 'block';
+                    container.appendChild(videoContainer);
+                }
+            }
+        });
+
+        // Word count functionality
+        document.getElementById('clubdescription').addEventListener('input', function() {
+            const text = this.value.trim();
+            const wordCount = text ? text.split(/\s+/).length : 0;
+            document.getElementById('clubDescCount').textContent = wordCount;
+            document.getElementById('clubDescCount').style.color = wordCount > 500 ? '#e74c3c' : '#95a5a6';
+        });
+
+        document.getElementById('activities').addEventListener('input', function() {
+            const text = this.value.trim();
+            const wordCount = text ? text.split(/\s+/).length : 0;
+            document.getElementById('activitiesCount').textContent = wordCount;
+            document.getElementById('activitiesCount').style.color = wordCount > 500 ? '#e74c3c' : '#95a5a6';
+        });
+
+        // Delete event functionality
+        document.querySelectorAll('.delete-btn').forEach(button => {
+    button.addEventListener('click', function() {
+      const eventId = this.getAttribute('data-id');
+      if (confirm('Are you sure you want to delete this event?')) {
+        fetch(`/events/${eventId}`, {
+          method: 'DELETE'
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            window.location.href = '/event/event_page?success=Event deleted successfully';
+          } else {
+            window.location.href = '/event/event_page?error=Failed to delete event';
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          window.location.href = '/event/event_page?error=Failed to delete event';
+        });
+      }
+    });
+  });
+
+   // Edit event functionality
+   document.querySelectorAll('.edit-btn').forEach(button => {
+            button.addEventListener('click', async function() {
+                const eventId = this.getAttribute('data-id');
+                try {
+                    // Fetch event data
+                    const response = await fetch(`/event/events/${eventId}`);
+                    const event = await response.json();
+                    
+                    // Populate form
+                    document.getElementById('eventId').value = event.id;
+                    document.getElementById('club_name').value = event.club_name;
+                    document.getElementById('eventname').value = event.eventname;
+                    document.getElementById('faculty_coordinator').value = event.faculty_coordinator;
+                    document.getElementById('president').value = event.president;
+                    document.getElementById('members_count').value = event.members_count;
+                    document.getElementById('date').value = new Date(event.date).toISOString().split('T')[0];
+                    document.getElementById('clubdescription').value = event.clubdescription;
+                    document.getElementById('activities').value = event.activities;
+                    
+                    // Change submit button to update
+                    const submitBtn = document.getElementById('submitBtn');
+                    submitBtn.innerHTML = '<i class="fas fa-save"></i> Update Event';
+                    submitBtn.className = 'update-btn';
+                    
+                    // Scroll to form
+                    document.getElementById('eventForm').scrollIntoView({ behavior: 'smooth' });
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Failed to load event for editing');
+                }
+            });
+        });
+
+         // Form submission handler
+         document.getElementById('eventForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const eventId = document.getElementById('eventId').value;
+            
+            try {
+                const url = eventId ? `/event/events/${eventId}` : '/event/event';
+                const method = eventId ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method,
+                    body: formData
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    window.location.href = '/event/event_page?success=' + 
+                        (eventId ? 'Event updated successfully' : 'Event created successfully');
+                } else {
+                    throw new Error(result.error || 'Operation failed');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                window.location.href = `/event/event_page?error=${encodeURIComponent(error.message)}`;
+            }
+        });
+
+        // Add more button functionality
+        document.getElementById('addMoreBtn').addEventListener('click', function() {
+            document.getElementById('eventForm').reset();
+            document.getElementById('imagePreviewContainer').innerHTML = '';
+            document.getElementById('videoPreviewContainer').innerHTML = '';
+            document.getElementById('clubDescCount').textContent = '0';
+            document.getElementById('activitiesCount').textContent = '0';
+            document.getElementById('pictureCount').textContent = '0';
+            document.getElementById('videoCount').textContent = '0';
+            document.getElementById('submitBtn').innerHTML = '<i class="fas fa-save"></i> Save Event';
+            document.getElementById('submitBtn').className = 'submit-btn';
+            document.getElementById('eventForm').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // Form validation
+        document.getElementById('eventForm').addEventListener('submit', function(e) {
+            const pictures = document.getElementById('pictures').files;
+            const videos = document.getElementById('videos').files;
+            
+            if (pictures.length > 5) {
+                alert('Maximum 5 pictures allowed');
+                e.preventDefault();
+                return;
+            }
+            
+            if (videos.length > 2) {
+                alert('Maximum 2 videos allowed');
+                e.preventDefault();
+                return;
+            }
+            
+            let totalVideoSize = 0;
+            for (let i = 0; i < videos.length; i++) {
+                totalVideoSize += videos[i].size;
+            }
+            
+            if (totalVideoSize > 2 * 1024 * 1024) {
+                alert('Total videos size should not exceed 2MB');
+                e.preventDefault();
+                return;
+            }
+        });
+    </script>
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --accent: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --warning: #f8961e;
+            --info: #4895ef;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8f9fa;
+            color: #212529;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 4rem 0;
+            margin-bottom: 3rem;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+
+        .card-img-top {
+            height: 200px;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .card:hover .card-img-top {
+            transform: scale(1.05);
+        }
+
+        .badge-custom {
+            background-color: var(--accent);
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .form-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2.5rem;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            margin-bottom: 3rem;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.25rem rgba(67, 97, 238, 0.25);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+
+        .btn-primary:hover {
+            background-color: #3a56d8;
+            border-color: #3a56d8;
+        }
+
+        .btn-danger {
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .btn-danger:hover {
+            background-color: #d91a6d;
+            border-color: #d91a6d;
+        }
+
+        .file-upload {
+            border: 2px dashed #e0e0e0;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-upload:hover {
+            border-color: var(--primary);
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+
+        .preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .preview-item {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-item video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 25px;
+            height: 25px;
+            background-color: var(--accent);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .preview-item:hover .remove-btn {
+            opacity: 1;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6c757d;
+        }
+
+        .empty-state i {
+            font-size: 5rem;
+            color: #e0e0e0;
+            margin-bottom: 1rem;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .search-box input {
+            padding-left: 45px;
+            border-radius: 50px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 12px;
+            color: #6c757d;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            border-radius: 50px;
+            padding: 8px 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .hero-section {
+                padding: 2.5rem 0;
+            }
+            
+            .form-section {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Main Container -->
+    <div class="container mb-5">
+        <!-- Flash Messages -->
+        <% if (success) { %>
+            <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+                <i class="fas fa-check-circle me-2"></i> <%= success %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <% } %>
+        
+        <% if (error) { %>
+            <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+                <i class="fas fa-exclamation-circle me-2"></i> <%= error %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <% } %>
+
+        <!-- Event Form Section -->
+        <!-- <section id="eventFormSection" class="form-section mt-4">
+            <h2 class="mb-4">
+                <i class="fas fa-calendar-plus me-2"></i>
+                <%= typeof eventId !== 'undefined' && eventId ? 'Edit Event' : 'Create New Event' %>
+            </h2> -->
+            
+         <form id="eventForm" action="<%= typeof eventId !== 'undefined' && eventId ? `/event/events/${eventId}?_method=PUT` : '/event/events' %>" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="_method" value="<%= typeof eventId !== 'undefined' && eventId ? 'PUT' : 'POST' %>">
+                <input type="hidden" id="eventId" name="eventId" value="<%= typeof eventId !== 'undefined' ? eventId : '' %>">
+                
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label for="club_name" class="form-label">Club Name</label>
+                        <select class="form-select" id="club_name" name="club_name" required>
+                            <option value="">Select Club</option>
+                            <option value="HR CLUB" <%= typeof eventData !== 'undefined' && eventData.club_name === 'HR CLUB' ? 'selected' : '' %>>HR CLUB</option>
+                            <option value="CS CLUB" <%= typeof eventData !== 'undefined' && eventData.club_name === 'CS CLUB' ? 'selected' : '' %>>CS CLUB</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="event_name" class="form-label">Event Name</label>
+                        <input type="text" class="form-control" id="event_name" name="event_name" 
+                               value="<%= typeof eventData !== 'undefined' ? eventData.event_name : '' %>" required>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label for="faculty_coordinator" class="form-label">Faculty Coordinator</label>
+                        <input type="text" class="form-control" id="faculty_coordinator" name="faculty_coordinator" 
+                               value="<%= typeof eventData !== 'undefined' ? eventData.faculty_coordinator : '' %>" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="club_president" class="form-label">Club President</label>
+                        <input type="text" class="form-control" id="club_president" name="club_president" 
+                               value="<%= typeof eventData !== 'undefined' ? eventData.club_president : '' %>" required>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label for="members_count" class="form-label">Members Count</label>
+                        <input type="number" class="form-control" id="members_count" name="members_count" min="1" 
+                               value="<%= typeof eventData !== 'undefined' ? eventData.members_count : '' %>" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="event_date" class="form-label">Event Date</label>
+                        <input type="date" class="form-control" id="event_date" name="event_date" 
+                               value="<%= typeof eventData !== 'undefined' ? new Date(eventData.event_date).toISOString().split('T')[0] : '' %>" required>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="club_description" class="form-label">Club Description</label>
+                    <textarea class="form-control" id="club_description" name="club_description" rows="4" required><%= typeof eventData !== 'undefined' ? eventData.club_description : '' %></textarea>
+                    <div class="form-text text-end"><span id="clubDescCount">0</span>/500 words</div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="activities_description" class="form-label">Activities Description</label>
+                    <textarea class="form-control" id="activities_description" name="activities_description" rows="4" required><%= typeof eventData !== 'undefined' ? eventData.activities_description : '' %></textarea>
+                    <div class="form-text text-end"><span id="activitiesCount">0</span>/500 words</div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Event Media</label>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="file-upload" onclick="document.getElementById('images').click()">
+                                <i class="fas fa-images fa-3x mb-3" style="color: var(--primary)"></i>
+                                <h5>Upload Images</h5>
+                                <p class="text-muted">Max 5 images (JPEG, PNG)</p>
+                                <div class="preview-container" id="imagePreviewContainer">
+                                    <% if (typeof eventData !== 'undefined' && eventData.images) { 
+                                        const images = JSON.parse(eventData.images);
+                                        images.forEach(img => { %>
+                                            <div class="preview-item">
+                                                <img src="<%= img.path %>" alt="Event Image">
+                                                <div class="remove-btn" onclick="removeExistingImage(this, '<%= img.filename %>')">
+                                                    <i class="fas fa-times"></i>
+                                                </div>
+                                            </div>
+                                        <% });
+                                    } %>
+                                </div>
+                                <input type="file" id="images" name="images" class="d-none" accept="image/*" multiple>
+                                <div class="badge bg-primary mt-2"><span id="imageCount"><%= typeof eventData !== 'undefined' && eventData.images ? JSON.parse(eventData.images).length : '0' %></span>/5 selected</div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="file-upload" onclick="document.getElementById('videos').click()">
+                                <i class="fas fa-video fa-3x mb-3" style="color: var(--accent)"></i>
+                                <h5>Upload Videos</h5>
+                                <p class="text-muted">Max 2 videos (MP4, MOV)</p>
+                                <div class="preview-container" id="videoPreviewContainer">
+                                    <% if (typeof eventData !== 'undefined' && eventData.videos) { 
+                                        const videos = JSON.parse(eventData.videos);
+                                        videos.forEach(vid => { %>
+                                            <div class="preview-item">
+                                                <video src="<%= vid.path %>"></video>
+                                                <div class="remove-btn" onclick="removeExistingVideo(this, '<%= vid.filename %>')">
+                                                    <i class="fas fa-times"></i>
+                                                </div>
+                                            </div>
+                                        <% });
+                                    } %>
+                                </div>
+                                <input type="file" id="videos" name="videos" class="d-none" accept="video/*" multiple>
+                                <div class="badge bg-danger mt-2"><span id="videoCount"><%= typeof eventData !== 'undefined' && eventData.videos ? JSON.parse(eventData.videos).length : '0' %></span>/2 selected</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="fas fa-save me-2"></i> <%= typeof eventId !== 'undefined' && eventId ? 'Update Event' : 'Create Event' %>
+                    </button>
+                    
+                    <% if (typeof eventId !== 'undefined' && eventId) { %>
+                        <button type="button" class="btn btn-outline-secondary" id="cancelEditBtn">
+                            <i class="fas fa-times me-2"></i> Cancel Edit
+                        </button>
+                    <% } else { %>
+                        <button type="reset" class="btn btn-outline-secondary">
+                            <i class="fas fa-undo me-2"></i> Reset Form
+                        </button>
+                    <% } %>
+                </div>
+            </form>
+        </section>
+
+        <!-- Events List Section -->
+        <section>
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-calendar-alt me-2"></i> All Events</h2>
+                
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" class="form-control" id="searchInput" placeholder="Search events...">
+                </div>
+            </div>
+
+            <div class="filter-buttons">
+                <button class="btn btn-outline-primary filter-btn active" data-filter="all">All Events</button>
+                <button class="btn btn-outline-primary filter-btn" data-filter="upcoming">Upcoming</button>
+                <button class="btn btn-outline-primary filter-btn" data-filter="past">Past</button>
+                <button class="btn btn-outline-primary filter-btn" data-filter="today">Today</button>
+            </div>
+
+            <% if (events && events.length > 0) { %>
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="eventsContainer">
+                    <% events.forEach(event => { %>
+                        <div class="col" data-event-date="<%= new Date(event.event_date).toISOString() %>">
+                            <div class="card h-100">
+                                <% if (event.images && JSON.parse(event.images).length > 0) { %>
+                                    <img src="<%= JSON.parse(event.images)[0].path %>" class="card-img-top" alt="<%= event.event_name %>">
+                                <% } else { %>
+                                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                        <i class="fas fa-calendar-day fa-5x text-muted"></i>
+                                    </div>
+                                <% } %>
+                                
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h5 class="card-title mb-0"><%= event.event_name %></h5>
+                                        <span class="badge bg-primary"><%= event.club_name %></span>
+                                    </div>
+                                    
+                                    <p class="card-text text-muted mb-3">
+                                        <small>
+                                            <i class="far fa-calendar me-1"></i> 
+                                            <%= new Date(event.event_date).toLocaleDateString('en-US', { 
+                                                weekday: 'short', 
+                                                year: 'numeric', 
+                                                month: 'short', 
+                                                day: 'numeric' 
+                                            }) %>
+                                        </small>
+                                    </p>
+                                    
+                                    <p class="card-text mb-3">
+                                        <%= event.club_description.length > 100 ? 
+                                            event.club_description.substring(0, 100) + '...' : 
+                                            event.club_description %>
+                                    </p>
+                                    
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <span class="badge bg-light text-dark me-2">
+                                                <i class="fas fa-users me-1"></i> <%= event.members_count %>
+                                            </span>
+                                            <% if (event.videos && JSON.parse(event.videos).length > 0) { %>
+                                                <span class="badge bg-light text-dark">
+                                                    <i class="fas fa-video me-1"></i> <%= JSON.parse(event.videos).length %>
+                                                </span>
+                                            <% } %>
+                                        </div>
+                                        
+                                        <div class="btn-group">
+                                            <a href="/event/events/<%= event.id %>" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-sm btn-outline-danger delete-event" data-id="<%= event.id %>">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            <% } else { %>
+                <div class="empty-state">
+                    <i class="far fa-calendar-plus"></i>
+                    <h4>No Events Found</h4>
+                    <p class="text-muted">Create your first event to get started</p>
+                    <button class="btn btn-primary mt-3" onclick="document.getElementById('eventFormSection').scrollIntoView({behavior: 'smooth'})">
+                        <i class="fas fa-plus me-2"></i> Create Event
+                    </button>
+                </div>
+            <% } %>
+        </section>
+    </div>
+
+    <!-- Media Preview Modal -->
+    <div class="modal fade" id="mediaModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Media Preview</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img id="modalImage" src="" class="img-fluid" style="max-height: 70vh; display: none;">
+                    <video id="modalVideo" controls class="w-100" style="max-height: 70vh; display: none;"></video>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <script>
+        // DOM Ready
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize Bootstrap tooltips
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+
+            // Initialize modal
+            const mediaModal = new bootstrap.Modal(document.getElementById('mediaModal'));
+
+            // Word count functionality
+            function updateWordCount(textarea, counterId) {
+                const text = textarea.value.trim();
+                const wordCount = text ? text.split(/\s+/).length : 0;
+                document.getElementById(counterId).textContent = wordCount;
+                
+                if (wordCount > 500) {
+                    document.getElementById(counterId).classList.add('text-danger');
+                    textarea.classList.add('is-invalid');
+                } else {
+                    document.getElementById(counterId).classList.remove('text-danger');
+                    textarea.classList.remove('is-invalid');
+                }
+            }
+
+            document.getElementById('club_description').addEventListener('input', function() {
+                updateWordCount(this, 'clubDescCount');
+            });
+
+            document.getElementById('activities_description').addEventListener('input', function() {
+                updateWordCount(this, 'activitiesCount');
+            });
+
+            // Initialize word counts for existing content
+            if (document.getElementById('club_description').value) {
+                updateWordCount(document.getElementById('club_description'), 'clubDescCount');
+            }
+            if (document.getElementById('activities_description').value) {
+                updateWordCount(document.getElementById('activities_description'), 'activitiesCount');
+            }
+
+            // File upload preview functionality
+            document.getElementById('images').addEventListener('change', function() {
+                const files = this.files;
+                const container = document.getElementById('imagePreviewContainer');
+                
+                if (files.length > 5) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Too many files',
+                        text: 'You can upload a maximum of 5 images',
+                    });
+                    this.value = '';
+                    document.getElementById('imageCount').textContent = '0';
+                    return;
+                }
+                
+                document.getElementById('imageCount').textContent = files.length;
+                
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    if (file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            const previewItem = document.createElement('div');
+                            previewItem.className = 'preview-item';
+                            
+                            const img = document.createElement('img');
+                            img.src = e.target.result;
+                            img.onclick = function() {
+                                document.getElementById('modalImage').src = e.target.result;
+                                document.getElementById('modalImage').style.display = 'block';
+                                document.getElementById('modalVideo').style.display = 'none';
+                                mediaModal.show();
+                            };
+                            
+                            const removeBtn = document.createElement('div');
+                            removeBtn.className = 'remove-btn';
+                            removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+                            removeBtn.onclick = function(e) {
+                                e.stopPropagation();
+                                previewItem.remove();
+                                const newFiles = Array.from(document.getElementById('images').files)
+                                    .filter(f => f.name !== file.name);
+                                
+                                // Create new FileList (simplified approach)
+                                const dataTransfer = new DataTransfer();
+                                newFiles.forEach(f => dataTransfer.items.add(f));
+                                document.getElementById('images').files = dataTransfer.files;
+                                document.getElementById('imageCount').textContent = newFiles.length;
+                            };
+                            
+                            previewItem.appendChild(img);
+                            previewItem.appendChild(removeBtn);
+                            container.appendChild(previewItem);
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                }
+            });
+
+            document.getElementById('videos').addEventListener('change', function() {
+                const files = this.files;
+                const container = document.getElementById('videoPreviewContainer');
+                
+                if (files.length > 2) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Too many files',
+                        text: 'You can upload a maximum of 2 videos',
+                    });
+                    this.value = '';
+                    document.getElementById('videoCount').textContent = '0';
+                    return;
+                }
+                
+                let totalSize = 0;
+                for (let i = 0; i < files.length; i++) {
+                    totalSize += files[i].size;
+                }
+                
+                if (totalSize > 50 * 1024 * 1024) { // 50MB in bytes
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Files too large',
+                        text: 'Total videos size should not exceed 50MB',
+                    });
+                    this.value = '';
+                    document.getElementById('videoCount').textContent = '0';
+                    return;
+                }
+                
+                document.getElementById('videoCount').textContent = files.length;
+                
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    if (file.type.startsWith('video/')) {
+                        const previewItem = document.createElement('div');
+                        previewItem.className = 'preview-item';
+                        
+                        const video = document.createElement('video');
+                        video.src = URL.createObjectURL(file);
+                        video.controls = true;
+                        video.onclick = function(e) {
+                            e.preventDefault();
+                            document.getElementById('modalVideo').src = video.src;
+                            document.getElementById('modalVideo').style.display = 'block';
+                            document.getElementById('modalImage').style.display = 'none';
+                            mediaModal.show();
+                        };
+                        
+                        const removeBtn = document.createElement('div');
+                        removeBtn.className = 'remove-btn';
+                        removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+                        removeBtn.onclick = function(e) {
+                            e.stopPropagation();
+                            previewItem.remove();
+                            const newFiles = Array.from(document.getElementById('videos').files)
+                                .filter(f => f.name !== file.name);
+                            
+                            // Create new FileList (simplified approach)
+                            const dataTransfer = new DataTransfer();
+                            newFiles.forEach(f => dataTransfer.items.add(f));
+                            document.getElementById('videos').files = dataTransfer.files;
+                            document.getElementById('videoCount').textContent = newFiles.length;
+                        };
+                        
+                        previewItem.appendChild(video);
+                        previewItem.appendChild(removeBtn);
+                        container.appendChild(previewItem);
+                    }
+                }
+            });
+
+            // Search functionality
+            document.getElementById('searchInput').addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                const eventCards = document.querySelectorAll('#eventsContainer .col');
+                
+                eventCards.forEach(card => {
+                    const title = card.querySelector('.card-title').textContent.toLowerCase();
+                    const description = card.querySelector('.card-text').textContent.toLowerCase();
+                    const clubName = card.querySelector('.badge').textContent.toLowerCase();
+                    
+                    if (title.includes(searchTerm) || description.includes(searchTerm) || clubName.includes(searchTerm)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+
+            // Filter functionality
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // Remove active class from all buttons
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    // Add active class to clicked button
+                    this.classList.add('active');
+                    
+                    const filter = this.dataset.filter;
+                    const eventCards = document.querySelectorAll('#eventsContainer .col');
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    
+                    eventCards.forEach(card => {
+                        const eventDate = new Date(card.dataset.eventDate);
+                        eventDate.setHours(0, 0, 0, 0);
+                        
+                        switch(filter) {
+                            case 'all':
+                                card.style.display = 'block';
+                                break;
+                            case 'upcoming':
+                                card.style.display = eventDate >= today ? 'block' : 'none';
+                                break;
+                            case 'past':
+                                card.style.display = eventDate < today ? 'block' : 'none';
+                                break;
+                            case 'today':
+                                card.style.display = eventDate.getTime() === today.getTime() ? 'block' : 'none';
+                                break;
+                        }
+                    });
+                });
+            });
+
+            // Cancel edit button
+            if (document.getElementById('cancelEditBtn')) {
+                document.getElementById('cancelEditBtn').addEventListener('click', function() {
+                    window.location.href = '/event/event_page';
+                });
+            }
+
+            // Form submission
+            document.getElementById('eventForm').addEventListener('submit', function(e) {
+                // Validate word counts
+                const clubDescCount = parseInt(document.getElementById('clubDescCount').textContent);
+                const activitiesCount = parseInt(document.getElementById('activitiesCount').textContent);
+                
+                if (clubDescCount > 500) {
+                    e.preventDefault();
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Too many words',
+                        text: 'Club description cannot exceed 500 words',
+                    });
+                    return;
+                }
+                
+                if (activitiesCount > 500) {
+                    e.preventDefault();
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Too many words',
+                        text: 'Activities description cannot exceed 500 words',
+                    });
+                    return;
+                }
+                
+                // Validate file counts
+                const imageCount = parseInt(document.getElementById('imageCount').textContent);
+                const videoCount = parseInt(document.getElementById('videoCount').textContent);
+                
+                if (imageCount > 5) {
+                    e.preventDefault();
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Too many images',
+                        text: 'You can upload a maximum of 5 images',
+                    });
+                    return;
+                }
+                
+                if (videoCount > 2) {
+                    e.preventDefault();
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Too many videos',
+                        text: 'You can upload a maximum of 2 videos',
+                    });
+                    return;
+                }
+                
+                // Show loading indicator
+                const submitBtn = document.querySelector('#eventForm [type="submit"]');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Processing...';
+                submitBtn.disabled = true;
+            });
+        });
+
+        // Function to remove existing images
+        function removeExistingImage(element, filename) {
+            const container = document.getElementById('imagePreviewContainer');
+            const previewItem = element.closest('.preview-item');
+            
+            // Create hidden input to track removed files
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'removed_images';
+            input.value = filename;
+            container.appendChild(input);
+            
+            // Remove the preview item
+            previewItem.remove();
+            
+            // Update image count
+            const currentCount = parseInt(document.getElementById('imageCount').textContent);
+            document.getElementById('imageCount').textContent = currentCount - 1;
+        }
+
+        // Function to remove existing videos
+        function removeExistingVideo(element, filename) {
+            const container = document.getElementById('videoPreviewContainer');
+            const previewItem = element.closest('.preview-item');
+            
+            // Create hidden input to track removed files
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'removed_videos';
+            input.value = filename;
+            container.appendChild(input);
+            
+            // Remove the preview item
+            previewItem.remove();
+            
+            // Update video count
+            const currentCount = parseInt(document.getElementById('videoCount').textContent);
+            document.getElementById('videoCount').textContent = currentCount - 1;
+        }
+
+        // Delete event functionality
+        document.addEventListener('click', async (e) => {
+            if (e.target.closest('.delete-event')) {
+                const deleteBtn = e.target.closest('.delete-event');
+                const eventId = deleteBtn.dataset.id;
+                
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: "You won't be able to revert this!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Yes, delete it!'
+                }).then(async (result) => {
+                    if (result.isConfirmed) {
+                        try {
+                            const response = await fetch(`/event/events/${eventId}`, {
+                                method: 'DELETE',
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                }
+                            });
+                            
+                            if (!response.ok) {
+                                const errorData = await response.json();
+                                throw new Error(errorData.error || 'Failed to delete event');
+                            }
+                            
+                            Swal.fire(
+                                'Deleted!',
+                                'The event has been deleted.',
+                                'success'
+                            ).then(() => {
+                                // Remove the card from DOM
+                                const card = deleteBtn.closest('.col');
+                                if (card) {
+                                    card.remove();
+                                }
+                                
+                                // If no events left, show empty state
+                                if (document.querySelectorAll('#eventsContainer .col').length === 0) {
+                                    document.querySelector('#eventsContainer').innerHTML = `
+                                        <div class="empty-state">
+                                            <i class="far fa-calendar-plus"></i>
+                                            <h4>No Events Found</h4>
+                                            <p class="text-muted">Create your first event to get started</p>
+                                            <button class="btn btn-primary mt-3" onclick="document.getElementById('eventFormSection').scrollIntoView({behavior: 'smooth'})">
+                                                <i class="fas fa-plus me-2"></i> Create Event
+                                            </button>
+                                        </div>
+                                    `;
+                                }
+                            });
+                        } catch (error) {
+                            console.error('Error:', error);
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: error.message || 'Failed to delete event',
+                            });
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

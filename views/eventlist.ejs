@@ -1,0 +1,139 @@
+
+<html>
+<head>
+    <title>Event List</title>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            background: #fff;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+        }
+        h1 {
+            color: #FF6F61;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background: #FF6F61;
+            color: white;
+        }
+        .edit-btn, .delete-btn {
+            padding: 8px 12px;
+            border: none;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .edit-btn {
+            background: #FFD700;
+        }
+        .delete-btn {
+            background: #FF6347;
+            color: white;
+        }
+        img, video {
+            max-width: 100px;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📅 College Events List 📅</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>Event Date</th>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Image</th>
+                    <th>Video</th>
+                    <th>Updated On </th>
+                        
+                    <th>Actions</th>
+                </tr>
+                
+            </thead>
+            
+            <tbody id="eventTableBody">
+                <!-- Event details will be injected here dynamically -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", fetchEvents);
+
+        function fetchEvents() {
+            fetch('/getEvents')
+                .then(response => response.json())
+                .then(events => {
+                    let tableBody = document.getElementById("eventTableBody");
+                    tableBody.innerHTML = "";
+                    events.forEach(event => {
+                        let row = `<tr>
+                            <td>${event.date}</td>
+                            <td>${event.title}</td>
+                            <td>${event.description}</td>
+                            <td>${event.imageUrl ? `<img src="${event.imageUrl}" alt="Event Image">` : 'N/A'}</td>
+                            <td>${event.videoUrl ? `<video controls src="${event.videoUrl}"></video>` : 'N/A'}</td>
+                            <td>${event.updatedOn || 'N/A'}</td>
+                            <td>
+                                <button class='edit-btn' onclick='editEvent(${event.id})'>✏️ Edit</button>
+                                <button class='delete-btn' onclick='deleteEvent(${event.id})'>❌ Delete</button>
+                            </td>
+                        </tr>`;
+                        tableBody.innerHTML += row;
+                    });
+                })
+                .catch(error => console.error('Error fetching events:', error));
+        }
+
+        function editEvent(id) {
+            let newTitle = prompt("Enter new title:");
+            let newDescription = prompt("Enter new description:");
+            let newImageUrl = prompt("Enter new image URL:");
+            let newVideoUrl = prompt("Enter new video URL:");
+            if (newTitle && newDescription) {
+                fetch(`/updateEvent/${id}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ 
+                        title: newTitle, 
+                        description: newDescription,
+                        imageUrl: newImageUrl,
+                        videoUrl: newVideoUrl,
+                        updatedOn: new Date().toISOString()
+                    })
+                }).then(() => fetchEvents());
+            }
+        }
+
+        function deleteEvent(id) {
+            if (confirm("Are you sure you want to delete this event?")) {
+                fetch(`/deleteEvent/${id}`, { method: "DELETE" })
+                    .then(() => fetchEvents());
+            }
+        }
+    </script>
+</body>
+</html>

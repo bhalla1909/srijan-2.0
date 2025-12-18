@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PD & EML Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #2c3e50;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2d3436;
+            --success: #2ecc71;
+            --warning: #f39c12;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary));
+            color: white;
+            padding: 40px 0;
+            text-align: center;
+            margin-bottom: 30px;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .pd-form {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-col {
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            outline: none;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .image-upload {
+            margin-top: 20px;
+        }
+
+        .image-preview-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .image-preview-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            height: 150px;
+        }
+
+        .image-preview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border: 2px solid #eee;
+            border-radius: 8px;
+        }
+
+        .remove-image {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: var(--accent);
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .upload-btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background: var(--primary);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .upload-btn:hover {
+            background: #2980b9;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .submit-btn {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+        }
+
+        .add-more-btn {
+            background: var(--warning);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .add-more-btn:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+        }
+
+        .pd-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .pd-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .pd-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .pd-images {
+            display: flex;
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .pd-main-image {
+            flex: 2;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .pd-secondary-images {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pd-secondary-image {
+            flex: 1;
+            width: 100%;
+            object-fit: cover;
+            border-left: 2px solid white;
+        }
+
+        .pd-content {
+            padding: 20px;
+        }
+
+        .pd-id {
+            display: inline-block;
+            padding: 4px 10px;
+            background: var(--secondary);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .pd-title {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .pd-date {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #7f8c8d;
+        }
+
+        .pd-date i {
+            margin-right: 8px;
+            color: var(--primary);
+        }
+
+        .pd-description {
+            margin-bottom: 15px;
+            color: #34495e;
+        }
+
+        .pd-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .view-btn {
+            background: var(--primary);
+            color: white;
+        }
+
+        .view-btn:hover {
+            background: #2980b9;
+        }
+
+        .edit-btn {
+            background: var(--warning);
+            color: white;
+        }
+
+        .edit-btn:hover {
+            background: #e67e22;
+        }
+
+        .delete-btn {
+            background: var(--accent);
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .pd-list {
+                grid-template-columns: 1fr;
+            }
+            
+            .pd-images {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .pd-secondary-images {
+                flex-direction: row;
+            }
+            
+            .pd-secondary-image {
+                height: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- <header>
+        <div class="container">
+            <h1><i class="fas fa-briefcase"></i> PD & EML </h1>
+            <p class="subtitle">Add and Manage Personality Development and Executive Management Learning programs</p>
+        </div>
+    </header> -->
+
+    <div class="container">
+        <form id="pdForm" class="pd-form">
+            <div class="form-group">
+                <label for="pdId">Program ID</label>
+                <input type="text" id="pdId" name="pdId" required>
+            </div>
+
+            <div class="form-group">
+                <label for="pdTitle">Program Title</label>
+                <input type="text" id="pdTitle" name="pdTitle" required>
+            </div>
+
+            <div class="form-group">
+                <label for="pdDate">Program Date</label>
+                <input type="date" id="pdDate" name="pdDate" required>
+            </div>
+
+            <div class="form-group">
+                <label for="pdDescription">Description</label>
+                <textarea id="pdDescription" name="pdDescription" required></textarea>
+            </div>
+
+            <div class="form-group image-upload">
+                <label>Program Images (Upload up to 5 images)</label>
+                <input type="file" id="pdImages" class="file-input" accept="image/*" multiple>
+                <label for="pdImages" class="upload-btn">
+                    <i class="fas fa-images"></i> Select Images
+                </label>
+                <div class="image-preview-container" id="imagePreviewContainer"></div>
+            </div>
+
+            <button type="submit" class="submit-btn">
+                <i class="fas fa-save"></i> Save Program
+            </button>
+
+            <button type="button" class="add-more-btn" id="addMoreBtn">
+                <i class="fas fa-plus"></i> Add Another Program
+            </button>
+        </form>
+
+        <h2 style="margin-bottom: 20px; color: var(--dark);">Saved Programs</h2>
+        <div class="pd-list" id="pdList">
+            <!-- PD/EML cards will be dynamically inserted here -->
+        </div>
+    </div>
+
+    <script>
+        // Array to store PD/EML programs
+        let pdPrograms = [];
+        let isFirstProgram = true;
+
+        // DOM elements
+        const pdForm = document.getElementById('pdForm');
+        const imageInput = document.getElementById('pdImages');
+        const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+        const pdList = document.getElementById('pdList');
+        const addMoreBtn = document.getElementById('addMoreBtn');
+        const pdDateInput = document.getElementById('pdDate');
+
+        // Set default date to today
+        const today = new Date().toISOString().split('T')[0];
+        pdDateInput.value = today;
+        pdDateInput.min = today;
+
+        // Handle image upload and preview
+        imageInput.addEventListener('change', function() {
+            imagePreviewContainer.innerHTML = '';
+            const files = Array.from(this.files).slice(0, 5); // Limit to 5 files
+            
+            if (files.length > 0) {
+                files.forEach((file, index) => {
+                    if (!file.type.match('image.*')) return;
+                    
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        const previewItem = document.createElement('div');
+                        previewItem.className = 'image-preview-item';
+                        
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        img.className = 'image-preview';
+                        img.alt = `Program Image ${index + 1}`;
+                        
+                        const removeBtn = document.createElement('div');
+                        removeBtn.className = 'remove-image';
+                        removeBtn.innerHTML = '×';
+                        removeBtn.addEventListener('click', () => {
+                            previewItem.remove();
+                        });
+                        
+                        previewItem.appendChild(img);
+                        previewItem.appendChild(removeBtn);
+                        imagePreviewContainer.appendChild(previewItem);
+                    }
+                    
+                    reader.readAsDataURL(file);
+                });
+            }
+        });
+
+        // Form submission
+        pdForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form values
+            const id = document.getElementById('pdId').value;
+            const title = document.getElementById('pdTitle').value;
+            const date = document.getElementById('pdDate').value;
+            const description = document.getElementById('pdDescription').value;
+            
+            // Get image previews
+            const imagePreviews = Array.from(imagePreviewContainer.querySelectorAll('.image-preview'));
+            const images = imagePreviews.map(img => img.src);
+            
+            // Validate at least one image is uploaded
+            if (images.length === 0) {
+                alert('Please upload at least one image for the program');
+                return;
+            }
+            
+            // Create new program object
+            const newProgram = {
+                iid: id,
+                title: title,
+                date: date,
+                description: description,
+                picture: images
+            };
+            
+            // Add to our array (in real app, this would be an API call)
+            pdPrograms.push(newProgram);
+            
+            // Refresh the display
+            displayPDPrograms();
+            
+            // Reset form
+            pdForm.reset();
+            imagePreviewContainer.innerHTML = '';
+            pdDateInput.value = today;
+            
+            // Show success message
+            alert('Program added successfully!');
+            
+            // After first program is added, show "Add More" button
+            if (isFirstProgram) {
+                isFirstProgram = false;
+                addMoreBtn.style.display = 'block';
+            }
+        });
+
+        // Add More Programs button
+        addMoreBtn.addEventListener('click', function() {
+            // Reset form for new entry
+            pdForm.reset();
+            imagePreviewContainer.innerHTML = '';
+            pdDateInput.value = today;
+            
+            // Scroll to form
+            document.querySelector('.pd-form').scrollIntoView({ behavior: 'smooth' });
+            
+            // Focus on first field
+            document.getElementById('pdId').focus();
+        });
+
+        // Display all PD/EML programs
+        function displayPDPrograms() {
+            pdList.innerHTML = '';
+            
+            if (pdPrograms.length === 0) {
+                pdList.innerHTML = '<p style="grid-column:1/-1; text-align:center; color:#7f8c8d;">No programs added yet</p>';
+                return;
+            }
+            
+            pdPrograms.forEach((program, index) => {
+                const card = document.createElement('div');
+                card.className = 'pd-card';
+                
+                // Format date
+                const formattedDate = new Date(program.date).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+                
+                // Create images section (show main image + up to 4 thumbnails)
+                let imagesHTML = '';
+                if (program.picture.length > 0) {
+                    imagesHTML += `<img src="${program.picture[0]}" class="pd-main-image" alt="Program Main Image">`;
+                    
+                    if (program.picture.length > 1) {
+                        imagesHTML += '<div class="pd-secondary-images">';
+                        program.picture.slice(1, 5).forEach(img => {
+                            imagesHTML += `<img src="${img}" class="pd-secondary-image" alt="Program Image">`;
+                        });
+                        imagesHTML += '</div>';
+                    }
+                }
+                
+                card.innerHTML = `
+                    <div class="pd-images">
+                        ${imagesHTML}
+                    </div>
+                    <div class="pd-content">
+                        <span class="pd-id">ID: ${program.iid}</span>
+                        <h3 class="pd-title">${program.title}</h3>
+                        <div class="pd-date">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>${formattedDate}</span>
+                        </div>
+                        <p class="pd-description">${program.description.substring(0, 100)}...</p>
+                        <div class="pd-actions">
+                            <button class="action-btn view-btn" data-index="${index}">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                            <button class="action-btn edit-btn" data-index="${index}">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="action-btn delete-btn" data-index="${index}">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                pdList.appendChild(card);
+            });
+            
+            // Add event listeners to action buttons
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = this.getAttribute('data-index');
+                    viewPDProgramDetails(index);
+                });
+            });
+            
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = this.getAttribute('data-index');
+                    editPDProgram(index);
+                });
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = this.getAttribute('data-index');
+                    deletePDProgram(index);
+                });
+            });
+        }
+
+        // View program details
+        function viewPDProgramDetails(index) {
+            const program = pdPrograms[index];
+            const formattedDate = new Date(program.date).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            let imagesHTML = program.picture.map(img => 
+                `<img src="${img}" style="max-width:100%; margin:10px 0; border-radius:8px;">`
+            ).join('');
+            
+            alert(`Program Details:\n\nID: ${program.iid}\nTitle: ${program.title}\nDate: ${formattedDate}\n\nDescription:\n${program.description}\n\nImages:\n${imagesHTML}`);
+        }
+
+        // Edit program
+        function editPDProgram(index) {
+            alert('Edit functionality would be implemented here in a real application');
+            // In a real app, this would populate the form with the program data
+        }
+
+        // Delete program
+        function deletePDProgram(index) {
+            if (confirm('Are you sure you want to delete this program?')) {
+                pdPrograms.splice(index, 1);
+                displayPDPrograms();
+                
+                // If no programs left, hide "Add More" button
+                if (pdPrograms.length === 0) {
+                    isFirstProgram = true;
+                    addMoreBtn.style.display = 'none';
+                }
+            }
+        }
+
+        // Initial display
+        displayPDPrograms();
+    </script>
+</body>
+</html>

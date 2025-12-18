@@ -1,0 +1,691 @@
+<html>
+<head>
+
+    <title>Conference Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #2c3e50;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2d3436;
+            --success: #2ecc71;
+            --warning: #f39c12;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary));
+            color: white;
+            padding: 40px 0;
+            text-align: center;
+            margin-bottom: 30px;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .conference-form {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-col {
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            outline: none;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .image-upload {
+            margin-top: 20px;
+        }
+
+        .image-preview-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .image-preview-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            height: 150px;
+        }
+
+        .image-preview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border: 2px solid #eee;
+            border-radius: 8px;
+        }
+
+        .remove-image {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: var(--accent);
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .upload-btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background: var(--primary);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .upload-btn:hover {
+            background: #2980b9;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .submit-btn {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+        }
+
+        .add-more-btn {
+            background: var(--warning);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .add-more-btn:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+        }
+
+        .conferences-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .conference-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .conference-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .conference-images {
+            display: flex;
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .conference-main-image {
+            flex: 2;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .conference-secondary-images {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .conference-secondary-image {
+            flex: 1;
+            width: 100%;
+            object-fit: cover;
+            border-left: 2px solid white;
+        }
+
+        .conference-content {
+            padding: 20px;
+        }
+
+        .conference-level {
+            display: inline-block;
+            padding: 4px 10px;
+            background: var(--primary);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .conference-title {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .conference-presenter {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            color: #7f8c8d;
+        }
+
+        .conference-presenter i {
+            margin-right: 8px;
+            color: var(--primary);
+        }
+
+        .conference-date {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #7f8c8d;
+        }
+
+        .conference-date i {
+            margin-right: 8px;
+            color: var(--primary);
+        }
+
+        .conference-description {
+            margin-bottom: 15px;
+            color: #34495e;
+        }
+
+        .conference-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .view-btn {
+            background: var(--primary);
+            color: white;
+        }
+
+        .view-btn:hover {
+            background: #2980b9;
+        }
+
+        .edit-btn {
+            background: var(--warning);
+            color: white;
+        }
+
+        .edit-btn:hover {
+            background: #e67e22;
+        }
+
+        .delete-btn {
+            background: var(--accent);
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+
+        /* Level-specific colors */
+        .level-national {
+            background: #2ecc71;
+        }
+
+        .level-international {
+            background: #9b59b6;
+        }
+
+        .level-college {
+            background: #f39c12;
+        }
+
+        .level-state {
+            background: #1abc9c;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .conferences-list {
+                grid-template-columns: 1fr;
+            }
+            
+            .conference-images {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .conference-secondary-images {
+                flex-direction: row;
+            }
+            
+            .conference-secondary-image {
+                height: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- <header>
+        <div class="container">
+            <h1><i class="fas fa-chalkboard-teacher"></i> Conference Management</h1>
+            <p class="subtitle">Add and manage academic conferences</p>
+        </div>
+    </header> -->
+
+    <div class="container">
+        <form id="conferenceForm" class="conference-form" action="/conferences/submit" method="POST" enctype="multipart/form-data">
+            
+        
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="conferenceId">Conference ID</label>
+                        <input type="text" id="conferenceId" name="conferenceId" required>
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="conferenceLevel">Conference Level</label>
+                        <select id="conferenceLevel" name="conferenceLevel" required>
+                            <option value="">Select Level</option>
+                            <option value="national">National</option>
+                            <option value="international">International</option>
+                            <option value="college">College</option>
+                            <option value="state">State Level</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="conferenceTitle">Conference Title</label>
+                <input type="text" id="conferenceTitle" name="conferenceTitle" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="presenterName">Presenter Name</label>
+                        <input type="text" id="presenterName" name="presenterName" required>
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="conferenceDate">Conference Date</label>
+                        <input type="date" id="conferenceDate" name="conferenceDate" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="conferenceDescription">Description</label>
+                <textarea id="conferenceDescription" name="conferenceDescription" required></textarea>
+            </div>
+
+            <div class="form-group image-upload">
+                <label>Conference Images (Upload up to 5 images)</label>
+                <input type="file" id="conferenceImages" class="file-input" accept="image/*" multiple>
+                   <input type="file" id="conferenceImages" class="file-input" accept="image/*" multiple>
+                <label for="conferenceImages" class="upload-btn">
+                    <i class="fas fa-images"></i> Select Images
+                </label>
+                <div class="image-preview-container" id="imagePreviewContainer"></div>
+            </div>
+
+            <button type="submit" class="submit-btn">
+                <i class="fas fa-save"></i> Save Conference
+            </button>
+
+            <button type="button" class="add-more-btn" id="addMoreBtn">
+                <i class="fas fa-plus"></i> Add Another Conference
+            </button>
+        </form>
+
+        <h2 style="margin-bottom: 20px; color: var(--dark);">Saved Conferences</h2>
+        <div class="conferences-list" id="conferencesList">
+            <!-- Conference cards will be dynamically inserted here -->
+        </div>
+    </div>
+
+    <script>
+        // DOM elements
+        const conferenceForm = document.getElementById('conferenceForm');
+        const imageInput = document.getElementById('conferenceImages');
+        const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+        const conferencesList = document.getElementById('conferencesList');
+        const addMoreBtn = document.getElementById('addMoreBtn');
+        const conferenceDateInput = document.getElementById('conferenceDate');
+      
+        // Set default date to today
+        const today = new Date().toISOString().split('T')[0];
+        conferenceDateInput.value = today;
+        conferenceDateInput.min = today;
+      
+        // Handle image upload and preview
+        imageInput.addEventListener('change', function() {
+          imagePreviewContainer.innerHTML = '';
+          const files = Array.from(this.files).slice(0, 5);
+          
+          if (files.length > 0) {
+            files.forEach((file, index) => {
+              if (!file.type.match('image.*')) return;
+              
+              const reader = new FileReader();
+              
+              reader.onload = function(e) {
+                const previewItem = document.createElement('div');
+                previewItem.className = 'image-preview-item';
+                
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.className = 'image-preview';
+                img.alt = `Conference Image ${index + 1}`;
+                
+                const removeBtn = document.createElement('div');
+                removeBtn.className = 'remove-image';
+                removeBtn.innerHTML = '×';
+                removeBtn.addEventListener('click', () => {
+                  previewItem.remove();
+                  // Update the files array
+                  const fileList = new DataTransfer();
+                  const remainingFiles = Array.from(imageInput.files).filter((_, i) => i !== index);
+                  remainingFiles.forEach(file => fileList.items.add(file));
+                  imageInput.files = fileList.files;
+                });
+                
+                previewItem.appendChild(img);
+                previewItem.appendChild(removeBtn);
+                imagePreviewContainer.appendChild(previewItem);
+              }
+              
+              reader.readAsDataURL(file);
+            });
+          }
+        });
+      
+        // Form submission
+        conferenceForm.addEventListener('submit', async function(e) {
+          e.preventDefault();
+          
+          const formData = new FormData(this);
+          
+          try {
+            const response = await fetch('/conferences/submit', {
+              method: 'POST',
+              body: formData
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+              // Clear form
+              conferenceForm.reset();
+              imagePreviewContainer.innerHTML = '';
+              
+              // Show success message
+              const successAlert = document.createElement('div');
+              successAlert.className = 'alert alert-success';
+              successAlert.textContent = result.message;
+              conferenceForm.prepend(successAlert);
+              
+              // Refresh conference list
+              await fetchConferences();
+              
+              // Hide success message after 3 seconds
+              setTimeout(() => successAlert.remove(), 3000);
+              
+              // Show "Add More" button if it's the first submission
+              if (addMoreBtn.style.display === 'none') {
+                addMoreBtn.style.display = 'block';
+              }
+            } else {
+              alert('Error: ' + result.message);
+            }
+          } catch (error) {
+            console.error('Error:', error);
+            alert('Failed to submit conference');
+          }
+        });
+      
+        // Fetch and display conferences
+        async function fetchConferences() {
+          try {
+            const response = await fetch('/conferences/api/all');
+            const data = await response.json();
+            
+            if (data.success) {
+              displayConferences(data.data);
+            }
+          } catch (error) {
+            console.error('Error fetching conferences:', error);
+            conferencesList.innerHTML = '<p class="error-message">Failed to load conferences</p>';
+          }
+        }
+      
+        // Display conferences
+        function displayConferences(conferences) {
+          conferencesList.innerHTML = '';
+          
+          if (!conferences || conferences.length === 0) {
+            conferencesList.innerHTML = '<p style="grid-column:1/-1; text-align:center; color:#7f8c8d;">No conferences added yet</p>';
+            return;
+          }
+          
+          conferences.forEach(conference => {
+            const card = document.createElement('div');
+            card.className = 'conference-card';
+            
+            // Determine level class for styling
+            const levelClass = `level-${conference.level}`;
+            
+            // Format date
+            const formattedDate = new Date(conference.date).toLocaleDateString('en-US', {
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric'
+            });
+            
+            // Create images section
+            let imagesHTML = '';
+            if (conference.images && conference.images.length > 0) {
+              imagesHTML += `<img src="/uploads/conferences/${conference.images[0]}" class="conference-main-image" alt="Conference Main Image">`;
+              
+              if (conference.images.length > 1) {
+                imagesHTML += '<div class="conference-secondary-images">';
+                conference.images.slice(1, 5).forEach(img => {
+                  imagesHTML += `<img src="/uploads/conferences/${img}" class="conference-secondary-image" alt="Conference Image">`;
+                });
+                imagesHTML += '</div>';
+              }
+            }
+            
+            card.innerHTML = `
+              <div class="conference-images">
+                ${imagesHTML}
+              </div>
+              <div class="conference-content">
+                <span class="conference-level ${levelClass}">${conference.level.toUpperCase()}</span>
+                <h3 class="conference-title">${conference.title}</h3>
+                <div class="conference-presenter">
+                  <i class="fas fa-user"></i>
+                  <span>${conference.presenter_name}</span>
+                </div>
+                <div class="conference-date">
+                  <i class="fas fa-calendar-alt"></i>
+                  <span>${formattedDate}</span>
+                </div>
+                <p class="conference-description">${conference.description.substring(0, 100)}...</p>
+                <div class="conference-actions">
+                  <button class="action-btn view-btn" onclick="viewConferenceDetails('${conference.id}')">
+                    <i class="fas fa-eye"></i> View
+                  </button>
+                  <button class="action-btn delete-btn" onclick="deleteConference('${conference.id}')">
+                    <i class="fas fa-trash"></i> Delete
+                  </button>
+                </div>
+              </div>
+            `;
+            
+            conferencesList.appendChild(card);
+          });
+        }
+      
+        // View conference details
+        function viewConferenceDetails(conferenceId) {
+          window.location.href = `/conferences/${conferenceId}`;
+        }
+      
+        // Delete conference
+        async function deleteConference(conferenceId) {
+          if (confirm('Are you sure you want to delete this conference?')) {
+            try {
+              const response = await fetch(`/conferences/api/${conferenceId}`, {
+                method: 'DELETE'
+              });
+              
+              const data = await response.json();
+              
+              if (data.success) {
+                fetchConferences();
+              } else {
+                alert('Error: ' + data.message);
+              }
+            } catch (error) {
+              console.error('Error deleting conference:', error);
+              alert('Failed to delete conference');
+            }
+          }
+        }
+      
+        // Add More Conferences button
+        addMoreBtn.addEventListener('click', function() {
+          conferenceForm.reset();
+          imagePreviewContainer.innerHTML = '';
+          conferenceDateInput.value = today;
+          document.getElementById('conferenceId').focus();
+        });
+      
+        // Initial fetch of conferences
+        fetchConferences();
+      </script>
+</body>
+</html> 

@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rank & Reward Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #9b59b6;
+            --secondary: #2c3e50;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2d3436;
+            --success: #2ecc71;
+            --warning: #f39c12;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), #8e44ad);
+            color: white;
+            padding: 40px 0;
+            text-align: center;
+            margin-bottom: 30px;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .reward-form {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-col {
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(155, 89, 182, 0.2);
+            outline: none;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .image-upload {
+            margin-top: 20px;
+        }
+
+        .image-preview-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .image-preview-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            height: 150px;
+        }
+
+        .image-preview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border: 2px solid #eee;
+            border-radius: 8px;
+        }
+
+        .remove-image {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: var(--secondary);
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .upload-btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background: var(--primary);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .upload-btn:hover {
+            background: #8e44ad;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .submit-btn {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+        }
+
+        .add-more-btn {
+            background: var(--warning);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .add-more-btn:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+        }
+
+        .rewards-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .reward-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .reward-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .reward-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .reward-content {
+            padding: 20px;
+        }
+
+        .reward-year {
+            display: inline-block;
+            padding: 4px 10px;
+            background: var(--primary);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .reward-id {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .reward-description {
+            margin-bottom: 15px;
+            color: #34495e;
+        }
+
+        .reward-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .view-btn {
+            background: var(--primary);
+            color: white;
+        }
+
+        .view-btn:hover {
+            background: #8e44ad;
+        }
+
+        .edit-btn {
+            background: var(--warning);
+            color: white;
+        }
+
+        .edit-btn:hover {
+            background: #e67e22;
+        }
+
+        .delete-btn {
+            background: var(--accent);
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .rewards-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- <header>
+        <div class="container">
+            <h1><i class="fas fa-trophy"></i> Rank & Reward Management</h1>
+            <p class="subtitle">Add and manage academic rankings and rewards</p>
+        </div>
+    </header> -->
+
+    <div class="container">
+        <form id="rewardForm" class="reward-form">
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="rewardId">Reward ID</label>
+                        <input type="text" id="rewardId" name="rewardId" required>
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="rewardYear">Year</label>
+                        <select id="rewardYear" name="rewardYear" required>
+                            <option value="">Select Year</option>
+                            <!-- Generate year options dynamically -->
+                            <script>
+                                const currentYear = new Date().getFullYear();
+                                for (let year = currentYear; year >= 2000; year--) {
+                                    document.write(`<option value="${year}">${year}</option>`);
+                                }
+                            </script>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="rewardDescription">Description</label>
+                <textarea id="rewardDescription" name="rewardDescription" required></textarea>
+            </div>
+
+            <div class="form-group image-upload">
+                <label>Reward Image</label>
+                <input type="file" id="rewardImage" class="file-input" accept="image/*">
+                <label for="rewardImage" class="upload-btn">
+                    <i class="fas fa-camera"></i> Select Image
+                </label>
+                <div class="image-preview-container" id="imagePreviewContainer"></div>
+            </div>
+
+            <button type="submit" class="submit-btn">
+                <i class="fas fa-save"></i> Save Reward
+            </button>
+
+            <button type="button" class="add-more-btn" id="addMoreBtn">
+                <i class="fas fa-plus"></i> Add Another Reward
+            </button>
+        </form>
+
+        <h2 style="margin-bottom: 20px; color: var(--dark);">Saved Rankings & Rewards</h2>
+        <div class="rewards-list" id="rewardsList">
+            <!-- Reward cards will be dynamically inserted here -->
+        </div>
+    </div>
+
+    <script>
+        // Array to store rewards
+        let rewards = [];
+        let isFirstReward = true;
+
+        // DOM elements
+        const rewardForm = document.getElementById('rewardForm');
+        const imageInput = document.getElementById('rewardImage');
+        const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+        const rewardsList = document.getElementById('rewardsList');
+        const addMoreBtn = document.getElementById('addMoreBtn');
+
+        // Handle image upload and preview
+        imageInput.addEventListener('change', function() {
+            imagePreviewContainer.innerHTML = '';
+            const file = this.files[0];
+            
+            if (file) {
+                if (!file.type.match('image.*')) return;
+                
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const previewItem = document.createElement('div');
+                    previewItem.className = 'image-preview-item';
+                    
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.className = 'image-preview';
+                    img.alt = 'Reward Image';
+                    
+                    const removeBtn = document.createElement('div');
+                    removeBtn.className = 'remove-image';
+                    removeBtn.innerHTML = '×';
+                    removeBtn.addEventListener('click', () => {
+                        previewItem.remove();
+                    });
+                    
+                    previewItem.appendChild(img);
+                    previewItem.appendChild(removeBtn);
+                    imagePreviewContainer.appendChild(previewItem);
+                }
+                
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Form submission
+        rewardForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form values
+            const id = document.getElementById('rewardId').value;
+            const year = document.getElementById('rewardYear').value;
+            const description = document.getElementById('rewardDescription').value;
+            
+            // Get image preview
+            const imagePreview = imagePreviewContainer.querySelector('.image-preview');
+            const image = imagePreview ? imagePreview.src : '';
+            
+            // Validate image is uploaded
+            if (!image) {
+                alert('Please upload an image for the reward');
+                return;
+            }
+            
+            // Create new reward object
+            const newReward = {
+                id: id,
+                year: year,
+                description: description,
+                picture: image
+            };
+            
+            // Add to our array (in real app, this would be an API call)
+            rewards.push(newReward);
+            
+            // Refresh the display
+            displayRewards();
+            
+            // Reset form
+            rewardForm.reset();
+            imagePreviewContainer.innerHTML = '';
+            
+            // Show success message
+            alert('Reward added successfully!');
+            
+            // After first reward is added, show "Add More" button
+            if (isFirstReward) {
+                isFirstReward = false;
+                addMoreBtn.style.display = 'block';
+            }
+        });
+
+        // Add More Rewards button
+        addMoreBtn.addEventListener('click', function() {
+            // Reset form for new entry
+            rewardForm.reset();
+            imagePreviewContainer.innerHTML = '';
+            
+            // Scroll to form
+            document.querySelector('.reward-form').scrollIntoView({ behavior: 'smooth' });
+            
+            // Focus on first field
+            document.getElementById('rewardId').focus();
+        });
+
+        // Display all rewards
+        function displayRewards() {
+            rewardsList.innerHTML = '';
+            
+            if (rewards.length === 0) {
+                rewardsList.innerHTML = '<p style="grid-column:1/-1; text-align:center; color:#7f8c8d;">No rewards added yet</p>';
+                return;
+            }
+            
+            rewards.forEach((reward, index) => {
+                const card = document.createElement('div');
+                card.className = 'reward-card';
+                
+                card.innerHTML = `
+                    <img src="${reward.picture}" alt="Reward Image" class="reward-image">
+                    <div class="reward-content">
+                        <span class="reward-year">${reward.year}</span>
+                        <div class="reward-id">ID: ${reward.id}</div>
+                        <p class="reward-description">${reward.description.substring(0, 120)}...</p>
+                        <div class="reward-actions">
+                            <button class="action-btn view-btn" data-index="${index}">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                            <button class="action-btn edit-btn" data-index="${index}">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="action-btn delete-btn" data-index="${index}">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                rewardsList.appendChild(card);
+            });
+            
+            // Add event listeners to action buttons
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = this.getAttribute('data-index');
+                    viewRewardDetails(index);
+                });
+            });
+            
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = this.getAttribute('data-index');
+                    editReward(index);
+                });
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = this.getAttribute('data-index');
+                    deleteReward(index);
+                });
+            });
+        }
+
+        // View reward details
+        function viewRewardDetails(index) {
+            const reward = rewards[index];
+            
+            alert(`Reward Details:\n\nID: ${reward.id}\nYear: ${reward.year}\n\nDescription:\n${reward.description}\n\nImage:\n${reward.picture}`);
+        }
+
+        // Edit reward
+        function editReward(index) {
+            alert('Edit functionality would be implemented here in a real application');
+            // In a real app, this would populate the form with the reward data
+        }
+
+        // Delete reward
+        function deleteReward(index) {
+            if (confirm('Are you sure you want to delete this reward?')) {
+                rewards.splice(index, 1);
+                displayRewards();
+                
+                // If no rewards left, hide "Add More" button
+                if (rewards.length === 0) {
+                    isFirstReward = true;
+                    addMoreBtn.style.display = 'none';
+                }
+            }
+        }
+
+        // Initial display
+        displayRewards();
+    </script>
+</body>
+</html>

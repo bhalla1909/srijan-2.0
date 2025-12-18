@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --accent: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+        }
+
+        .user-management-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+        }
+
+        .password-field {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #6c757d;
+        }
+
+        .table-responsive {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .table th {
+            background-color: var(--primary);
+            color: white;
+            position: sticky;
+            top: 0;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 12px;
+            color: #6c757d;
+        }
+
+        .search-box input {
+            padding-left: 45px;
+            border-radius: 50px;
+        }
+
+        .user-type-badge {
+            font-size: 0.75rem;
+            padding: 0.35em 0.65em;
+        }
+
+        .admin-badge {
+            background-color: #f72585;
+        }
+
+        .faculty-badge {
+            background-color: #4361ee;
+        }
+
+        .modal-header {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .user-avatar {
+                width: 30px;
+                height: 30px;
+            }
+            
+            .action-buttons .btn {
+                padding: 0.25rem 0.5rem;
+                font-size: 0.8rem;
+            }
+            
+            .action-buttons .btn i {
+                margin-right: 0 !important;
+            }
+            
+            .action-buttons .btn span {
+                display: none;
+            }
+            
+            .table th, .table td {
+                padding: 0.5rem;
+                font-size: 0.85rem;
+            }
+        }
+         .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1100;
+        }
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .password-toggle {
+            cursor: pointer;
+        }
+    </style>
+    </head>
+<body>
+    <div class="container py-4">
+        <div class="toast-container"></div>
+        
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0"><i class="fas fa-users-cog me-2"></i> User Management</h4>
+                <button class="btn btn-light" data-bs-toggle="modal" data-bs-target="#addUserModal">
+                    <i class="fas fa-user-plus me-2"></i> Add User
+                </button>
+            </div>
+            
+            <div class="card-body">
+                <!-- Flash Messages -->
+                <% if (req.query.success) { %>
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fas fa-check-circle me-2"></i> <%= req.query.success %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                <% } %>
+                
+                <% if (req.query.error) { %>
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i> <%= req.query.error %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                <% } %>
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-search"></i></span>
+                            <input type="text" class="form-control" id="searchInput" placeholder="Search users...">
+                        </div>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-outline-primary filter-btn active" data-filter="all">All</button>
+                            <button type="button" class="btn btn-outline-primary filter-btn" data-filter="admin">Admins</button>
+                            <button type="button" class="btn btn-outline-primary filter-btn" data-filter="faculty">Faculty</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>User</th>
+                                <th>Email</th>
+                                <th>Type</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTable">
+                            <% users.forEach(user => { %>
+                                <tr data-id="<%= user.id %>" data-type="<%= user.user_type %>">
+                                    <td><%= user.id %></td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <img src="https://ui-avatars.com/api/?name=<%= encodeURIComponent(user.full_name) %>&background=<%= user.user_type === 'admin' ? 'f72585' : '4361ee' %>&color=fff" 
+                                                 class="user-avatar me-2" alt="<%= user.full_name %>">
+                                            <div>
+                                                <strong><%= user.full_name %></strong>
+                                                <div class="text-muted small">@<%= user.user_id %></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><%= user.email %></td>
+                                    <td>
+                                        <span class="badge <%= user.user_type === 'admin' ? 'bg-danger' : 'bg-primary' %>">
+                                            <%= user.user_type %>
+                                        </span>
+                                    </td>
+                                    <td><%= new Date(user.created_at).toLocaleDateString() %></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary edit-btn" 
+                                                data-id="<%= user.id %>"
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#editUserModal">
+                                            <i class="fas fa-edit me-1"></i> Edit
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-warning password-btn" 
+                                                data-id="<%= user.id %>"
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#changePasswordModal">
+                                            <i class="fas fa-key me-1"></i> Password
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger delete-btn"
+                                                data-id="<%= user.id %>">
+                                            <i class="fas fa-trash me-1"></i> Delete
+                                        </button>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <% if (users.length === 0) { %>
+                    <div class="text-center py-5">
+                        <i class="fas fa-users-slash fa-4x text-muted mb-3"></i>
+                        <h4>No Users Found</h4>
+                        <p class="text-muted">Add your first user to get started</p>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div class="modal fade" id="addUserModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">Add New User</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form action="/usermanagement" method="POST" id="addUserForm">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Full Name *</label>
+                            <input type="text" class="form-control" name="full_name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Username *</label>
+                            <input type="text" class="form-control" name="user_id" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email *</label>
+                            <input type="email" class="form-control" name="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">User Type *</label>
+                            <select class="form-select" name="user_type" required>
+                                <option value="faculty">Faculty</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                        <div class="mb-3 password-field">
+                            <label class="form-label">Password *</label>
+                            <input type="password" class="form-control" name="password" required minlength="8">
+                            <i class="fas fa-eye password-toggle" onclick="togglePassword(this)"></i>
+                        </div>
+                        <!-- <div class="mb-3 password-field">
+                            <label class="form-label">Confirm Password *</label>
+                            <input type="password" class="form-control" name="confirmPassword" required minlength="8">
+                            <i class="fas fa-eye password-toggle" onclick="togglePassword(this)"></i>
+                        </div> -->
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Add User</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div class="modal fade" id="editUserModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">Edit User</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="editUserForm" method="POST">
+                    <input type="hidden" name="id">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Full Name *</label>
+                            <input type="text" class="form-control" name="full_name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Username *</label>
+                            <input type="text" class="form-control" name="user_id" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email *</label>
+                            <input type="email" class="form-control" name="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">User Type *</label>
+                            <select class="form-select" name="user_type" required>
+                                <option value="faculty">Faculty</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div class="modal fade" id="changePasswordModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">Change Password</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="changePasswordForm" method="POST">
+                    <input type="hidden" name="id">
+                    <div class="modal-body">
+                        <div class="mb-3 password-field">
+                            <label class="form-label">New Password *</label>
+                            <input type="password" class="form-control" name="password" required minlength="8">
+                            <i class="fas fa-eye password-toggle" onclick="togglePassword(this)"></i>
+                        </div>
+                        <!-- <div class="mb-3 password-field">
+                            <label class="form-label">Confirm Password *</label>
+                            <input type="password" class="form-control" name="confirmPassword" required minlength="8">
+                            <i class="fas fa-eye password-toggle" onclick="togglePassword(this)"></i>
+                        </div>
+                    </div> -->
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Change Password</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal fade" id="confirmationModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">Confirm Delete</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to delete this user?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <form id="deleteForm" method="POST" style="display: inline;">
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Previous HTML remains the same until the script section -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+  // Toast notification function
+  function showToast(type, message) {
+    const Toast = Swal.mixin({
+      toast: true,
+      position: 'top-end',
+      showConfirmButton: false,
+      timer: 3000,
+      timerProgressBar: true,
+    });
+    Toast.fire({ icon: type, title: message });
+  }
+
+  // Handle form submissions with AJAX
+  document.addEventListener('DOMContentLoaded', function() {
+    // Add User Form
+    document.getElementById('addUserForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+      
+      fetch('/usermanagement/add', {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.error) {
+          showToast('error', data.error);
+        } else {
+          showToast('success', data.success);
+          $('#addUserModal').modal('hide');
+          this.reset();
+          setTimeout(() => location.reload(), 1000);
+        }
+      })
+      .catch(error => showToast('error', 'Network error'));
+    });
+
+    // Edit User Form
+    document.getElementById('editUserForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+      const id = formData.get('id');
+      
+      fetch(`/usermanagement/${id}/update`, {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.error) {
+          showToast('error', data.error);
+        } else {
+          showToast('success', data.success);
+          $('#editUserModal').modal('hide');
+          setTimeout(() => location.reload(), 1000);
+        }
+      })
+      .catch(error => showToast('error', 'Network error'));
+    });
+
+    // Change Password Form
+    document.getElementById('changePasswordForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+      const id = formData.get('id');
+      
+      fetch(`/usermanagement/${id}/password`, {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.error) {
+          showToast('error', data.error);
+        } else {
+          showToast('success', data.success);
+          $('#changePasswordModal').modal('hide');
+          this.reset();
+        }
+      })
+      .catch(error => showToast('error', 'Network error'));
+    });
+
+    // Delete User
+    document.getElementById('deleteForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+      const id = formData.get('id');
+      
+      fetch(`/usermanagement/${id}/delete`, {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.error) {
+          showToast('error', data.error);
+        } else {
+          showToast('success', data.success);
+          $('#confirmationModal').modal('hide');
+          setTimeout(() => location.reload(), 1000);
+        }
+      })
+      .catch(error => showToast('error', 'Network error'));
+    });
+
+    // Rest of your existing JavaScript (search, filter, etc.)
+  });
+
+  // Toggle password visibility
+  function togglePassword(icon) {
+    const input = icon.previousElementSibling;
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.classList.remove('fa-eye');
+      icon.classList.add('fa-eye-slash');
+    } else {
+      input.type = 'password';
+      icon.classList.remove('fa-eye-slash');
+      icon.classList.add('fa-eye');
+    }
+  }
+</script>
+    
+</body>
+</html>

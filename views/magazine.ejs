@@ -1,0 +1,3153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magazine Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-light: #5a72ee;
+            --secondary: #3f37c9;
+            --accent: #f72585;
+            --accent-light: #ff4d9e;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --dark-light: #495057;
+            --sidebar-width: 280px;
+            --card-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            --magazine-bg: #fff9f9;
+            --magazine-text: #333;
+            --magazine-border: #e0d6d6;
+            --magazine-highlight: #f8f0f0;
+            --success: #4cc9f0;
+            --warning: #f8961e;
+            --danger: #ef233c;
+        }
+
+        body {
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--magazine-bg);
+            color: var(--magazine-text);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background: linear-gradient(180deg, var(--primary), var(--secondary));
+            color: white;
+            transition: var(--transition);
+            z-index: 1000;
+            box-shadow: 5px 0 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPjxkZWZzPjxwYXR0ZXJuIGlkPSJwYXR0ZXJuIiB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiIHBhdHRlcm5UcmFuc2Zvcm09InJvdGF0ZSg0NSkiPjxyZWN0IHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjAzKSIvPjwvcGF0dGVybj48L2RlZnM+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0idXJsKCNwYXR0ZXJuKSIvPjwvc3ZnPg==');
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            background-color: rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 1;
+        }
+
+        .sidebar-header h3 {
+            margin-bottom: 0;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            font-size: 1.4rem;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-header h3 i {
+            margin-right: 12px;
+            color: var(--accent);
+            font-size: 1.6rem;
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+            overflow-y: auto;
+            height: calc(100vh - 60px);
+            position: relative;
+            z-index: 1;
+        }
+
+        .sidebar-menu .nav-link {
+            color: rgba(255,255,255,0.85);
+            padding: 0.85rem 1.75rem;
+            margin: 0.25rem 1rem;
+            border-radius: 8px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+            font-size: 0.95rem;
+            letter-spacing: 0.3px;
+        }
+
+        .sidebar-menu .nav-link:hover {
+            color: white;
+            background-color: rgba(255,255,255,0.15);
+            transform: translateX(8px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-menu .nav-link.active {
+            color: white;
+            background: linear-gradient(90deg, rgba(255,255,255,0.2), rgba(255,255,255,0.1));
+            border-left: 4px solid var(--accent);
+            font-weight: 600;
+            transform: translateX(0);
+        }
+
+        .sidebar-menu .nav-link i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+            transition: var(--transition);
+        }
+
+        .sidebar-menu .nav-link:hover i {
+            transform: scale(1.1);
+            color: var(--accent);
+        }
+
+        .sidebar-menu .nav-link::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--accent), var(--accent-light));
+            transform: scaleY(0);
+            transition: var(--transition);
+            transform-origin: top;
+        }
+
+        .sidebar-menu .nav-link:hover::after {
+            transform: scaleY(1);
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+            transition: var(--transition);
+            min-height: 100vh;
+        }
+
+        .header {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 14px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary), var(--accent));
+        }
+
+        .header h2 {
+            margin-bottom: 0;
+            color: var(--dark);
+            font-weight: 700;
+            padding-left: 15px;
+            font-size: 1.8rem;
+            letter-spacing: -0.5px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 14px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+            transition: var(--transition);
+            overflow: hidden;
+            background-color: white;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.12);
+        }
+
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            padding: 1.5rem;
+            border-radius: 14px 14px 0 0 !important;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            background: linear-gradient(90deg, rgba(67,97,238,0.03), rgba(255,255,255,0.5));
+        }
+
+        .card-header h3 {
+            margin-bottom: 0;
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .card-header h3 i {
+            margin-right: 12px;
+            color: var(--accent);
+        }
+
+        .card-title {
+            margin-bottom: 0;
+            font-weight: 600;
+        }
+
+        /* Table Styles */
+        .table-responsive {
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .dataTables_wrapper {
+            padding: 0;
+        }
+
+        table.dataTable {
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+            border-collapse: separate !important;
+            border-spacing: 0;
+        }
+
+        table.dataTable thead th {
+            background: linear-gradient(to right, var(--primary), var(--primary-light));
+            color: white;
+            border-bottom: none;
+            font-weight: 600;
+            padding: 16px 12px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        table.dataTable tbody tr {
+            transition: var(--transition);
+            border-bottom: 1px solid rgba(0,0,0,0.03);
+        }
+
+        table.dataTable tbody tr:hover {
+            background-color: rgba(67, 97, 238, 0.03);
+            transform: scale(1.005);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+        }
+
+        table.dataTable tbody td {
+            padding: 14px 12px;
+            vertical-align: middle;
+            border-top: 1px solid rgba(0,0,0,0.03);
+        }
+
+        /* Media Preview Styles */
+        .media-preview {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .media-preview:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .video-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            background-color: rgba(0,0,0,0.5);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            transition: var(--transition);
+        }
+
+        .video-icon:hover {
+            background-color: rgba(0,0,0,0.7);
+            transform: translate(-50%, -50%) scale(1.2);
+        }
+
+        /* Media Modal */
+        .media-modal-img {
+            max-height: 80vh;
+            max-width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .media-modal-video {
+            width: 100%;
+            max-height: 80vh;
+            border-radius: 12px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        /* Event Details Styles */
+        .event-details-img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: var(--transition);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .event-details-img:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 992px) {
+            .sidebar {
+                left: -var(--sidebar-width);
+            }
+            .sidebar.active {
+                left: 0;
+                box-shadow: 5px 0 30px rgba(0,0,0,0.2);
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+            .sidebar-toggle {
+                display: block !important;
+            }
+        }
+
+        /* Toggle Button */
+        .sidebar-toggle {
+            display: none;
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 5px 15px rgba(67,97,238,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1001;
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--primary-light);
+            transform: rotate(90deg);
+            box-shadow: 0 8px 20px rgba(67,97,238,0.4);
+        }
+
+        /* Badges */
+        .badge {
+            font-weight: 500;
+            padding: 0.4em 0.7em;
+            font-size: 0.75em;
+            letter-spacing: 0.5px;
+            border-radius: 8px;
+        }
+        
+        /* Table tabs */
+        .table-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        
+        .table-tab {
+            padding: 10px 22px;
+            background-color: rgba(0,0,0,0.03);
+            border-radius: 30px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+            border: 2px solid transparent;
+            font-size: 0.9rem;
+            color: var(--dark-light);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+        }
+        
+        .table-tab:hover {
+            background-color: rgba(67,97,238,0.1);
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+        
+        .table-tab.active {
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            color: white;
+            border-color: rgba(255,255,255,0.2);
+            box-shadow: 0 5px 15px rgba(67,97,238,0.2);
+            transform: translateY(-2px);
+        }
+        
+        /* Table container */
+        .table-container {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .table-container.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-light);
+        }
+        
+        /* Buttons */
+        .btn {
+            transition: var(--transition);
+            font-weight: 500;
+            border-radius: 10px;
+            padding: 10px 18px;
+            letter-spacing: 0.3px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+            border: none;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(90deg, var(--primary-light), var(--primary));
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(67, 97, 238, 0.3);
+        }
+        
+        .btn-info {
+            background: linear-gradient(90deg, #17a2b8, #20c4dc);
+        }
+        
+        .btn-info:hover {
+            background: linear-gradient(90deg, #20c4dc, #17a2b8);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(23, 162, 184, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(90deg, var(--success), #3a86ff);
+        }
+
+        .btn-warning {
+            background: linear-gradient(90deg, var(--warning), #f9844a);
+        }
+
+        .btn-danger {
+            background: linear-gradient(90deg, var(--danger), #d90429);
+        }
+        
+        /* Alert styles */
+        .alert {
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: none;
+            padding: 1rem 1.5rem;
+        }
+        
+        /* Loading spinner */
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(0,0,0,0.1);
+            border-left-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Floating action button */
+        .fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 8px 25px rgba(247, 37, 133, 0.4);
+            cursor: pointer;
+            z-index: 100;
+            transition: var(--transition);
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .fab.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .fab:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 12px 30px rgba(247, 37, 133, 0.5);
+        }
+
+        /* Magazine Viewer Styles */
+        .viewer-page {
+            background-color: white;
+            padding: 3rem;
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.1);
+            max-width: 900px;
+            margin: 0 auto;
+            font-family: 'Georgia', serif;
+            line-height: 1.8;
+            border: 1px solid var(--magazine-border);
+            position: relative;
+            background-image: linear-gradient(to bottom, var(--magazine-highlight) 0%, rgba(255,255,255,0) 100px);
+        }
+
+        .viewer-page::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 12px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            box-shadow: 0 2px 10px rgba(67,97,238,0.3);
+        }
+
+        .viewer-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .viewer-header h2 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+            font-family: 'Playfair Display', serif;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+            letter-spacing: -0.5px;
+        }
+
+        .viewer-header .text-muted {
+            font-size: 1.2rem;
+            color: #6c757d;
+            font-style: italic;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.3px;
+        }
+
+        .header-divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--magazine-border), transparent);
+            margin: 1.5rem auto;
+            width: 70%;
+        }
+
+        .viewer-section {
+            margin-bottom: 2.5rem;
+            padding: 0 1.5rem;
+        }
+
+        .viewer-section h3 {
+            color: var(--primary);
+            border-bottom: 1px solid var(--magazine-border);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1.5rem;
+            font-size: 1.7rem;
+            font-weight: 600;
+            font-family: 'Playfair Display', serif;
+            letter-spacing: -0.3px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.8rem;
+            margin-top: 1.5rem;
+        }
+
+        .detail-item {
+            margin-bottom: 1rem;
+            padding: 1.5rem;
+            background-color: rgba(255,255,255,0.8);
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--primary);
+            transition: var(--transition);
+        }
+
+        .detail-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .detail-item.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: var(--primary);
+            display: block;
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .detail-value {
+            display: block;
+            font-size: 1.2rem;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .media-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1.8rem;
+            margin-top: 2rem;
+        }
+
+        .media-item {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: var(--transition);
+            border: 1px solid var(--magazine-border);
+            background-color: white;
+        }
+
+        .media-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+
+        .media-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .media-item.video::after {
+            content: '\f04b';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            background: rgba(0,0,0,0.5);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: var(--transition);
+        }
+
+        .media-item.video:hover::after {
+            background: rgba(0,0,0,0.7);
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        /* Content section styles */
+        .content-section {
+            background-color: rgba(255,255,255,0.8);
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--primary);
+        }
+
+        .content-body {
+            line-height: 1.9;
+            font-size: 1.15rem;
+            color: #444;
+        }
+
+        .content-body p {
+            margin-bottom: 1.5rem;
+        }
+
+        /* Magazine-style decorations */
+        .magazine-corner {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border: 3px solid var(--magazine-border);
+            opacity: 0.7;
+            transition: var(--transition);
+        }
+
+        .corner-tl {
+            top: 15px;
+            left: 15px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .corner-tr {
+            top: 15px;
+            right: 15px;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .corner-bl {
+            bottom: 15px;
+            left: 15px;
+            border-right: none;
+            border-top: none;
+        }
+
+        .corner-br {
+            bottom: 15px;
+            right: 15px;
+            border-left: none;
+            border-top: none;
+        }
+
+        .viewer-page:hover .magazine-corner {
+            opacity: 1;
+            border-color: var(--primary);
+        }
+
+        /* PDF specific styles */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #pdfContent, #pdfContent * {
+                visibility: visible;
+            }
+            #pdfContent {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100% !important;
+                padding: 0;
+                margin: 0;
+                background: white !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .viewer-page {
+                box-shadow: none;
+                border: none;
+                page-break-after: always;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 1cm !important;
+            }
+            .media-item {
+                page-break-inside: avoid;
+            }
+            .detail-item {
+                page-break-inside: avoid;
+            }
+        }
+
+        /* Modal enhancements */
+        #detailViewerModal .modal-dialog {
+            max-width: 1000px;
+        }
+
+        #detailViewerModal .modal-content {
+            border-radius: 14px;
+            overflow: hidden;
+            border: none;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+        #detailViewerModal .modal-header {
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            color: white;
+            border-bottom: none;
+            padding: 1.75rem;
+        }
+
+        #detailViewerModal .modal-title {
+            font-weight: 600;
+            font-size: 1.6rem;
+            letter-spacing: -0.5px;
+        }
+
+        #detailViewerModal .btn-close {
+            filter: invert(1);
+            opacity: 0.8;
+        }
+
+        #detailViewerModal .modal-body {
+            padding: 0;
+            background-color: #f9f9f9;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .viewer-header h2 {
+                font-size: 2rem;
+            }
+            
+            .viewer-section h3 {
+                font-size: 1.5rem;
+            }
+            
+            .media-gallery {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            }
+
+            .viewer-page {
+                padding: 2rem 1.5rem;
+            }
+        }
+
+        /* Print button styles */
+        .print-button {
+            background: linear-gradient(90deg, #6c757d, #868e96);
+            color: white;
+            transition: var(--transition);
+        }
+
+        .print-button:hover {
+            background: linear-gradient(90deg, #868e96, #6c757d);
+            transform: translateY(-3px);
+            color: white;
+            box-shadow: 0 8px 20px rgba(108,117,125,0.3);
+        }
+
+        /* Watermark for PDF */
+        .watermark {
+            position: absolute;
+            opacity: 0.08;
+            font-size: 12rem;
+            transform: rotate(-30deg);
+            z-index: -1;
+            color: var(--primary);
+            pointer-events: none;
+            width: 100%;
+            text-align: center;
+            top: 30%;
+            left: 0;
+            font-weight: 900;
+            font-family: 'Playfair Display', serif;
+            letter-spacing: 5px;
+        }
+
+        /* Animation classes */
+        .animate-pop {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Tooltip styles */
+        .tooltip-inner {
+            background-color: var(--primary);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        .bs-tooltip-auto[data-popper-placement^=top] .tooltip-arrow::before,
+        .bs-tooltip-top .tooltip-arrow::before {
+            border-top-color: var(--primary);
+        }
+
+        /* Additional utility classes */
+        .text-gradient {
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .shadow-soft {
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .hover-scale {
+            transition: var(--transition);
+        }
+
+        .hover-scale:hover {
+            transform: scale(1.03);
+        }
+
+        /* Pulse animation for notifications */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        .media-gallery {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .media-gallery.grid-layout {
+        display: block;
+    }
+
+    .media-row {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .media-item {
+        flex: 1 0 calc(16.666% - 10px); /* 6 items per row */
+        max-width: calc(16.666% - 10px);
+        height: 150px;
+        overflow: hidden;
+        border-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+    }
+
+    .media-item:hover {
+        transform: scale(1.03);
+    }
+
+    .media-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        cursor: pointer;
+    }
+
+    .media-item.video {
+        position: relative;
+    }
+
+    .media-item.video::after {
+        content: '\f04b';
+        font-family: 'Font Awesome 6 Free';
+        font-weight: 900;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: white;
+        font-size: 2rem;
+        text-shadow: 0 0 10px rgba(0,0,0,0.5);
+    }
+
+    #mediaModal .modal-dialog {
+        max-width: 90%;
+        max-height: 90vh;
+    }
+
+    #mediaModal .modal-content {
+        height: 90vh;
+    }
+
+    #mediaModalImage, #mediaModalVideo {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    #mediaModalVideo {
+        background-color: black;
+    }
+
+    .viewer-page {
+        padding: 20px;
+        background-color: white;
+        max-width: 900px;
+        margin: 0 auto;
+        position: relative;
+    }
+
+    .watermark {
+        position: absolute;
+        opacity: 0.1;
+        font-size: 10rem;
+        font-weight: bold;
+        color: #4361ee;
+        transform: rotate(-30deg);
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(-30deg);
+        z-index: 0;
+        pointer-events: none;
+    }
+
+    .viewer-header {
+        text-align: center;
+        margin-bottom: 30px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .viewer-header h2 {
+        color: var(--primary);
+        margin-bottom: 10px;
+    }
+
+    .header-divider {
+        height: 2px;
+        background: linear-gradient(to right, transparent, var(--primary), transparent);
+        margin: 20px auto;
+        width: 80%;
+    }
+
+    .viewer-section {
+        margin-bottom: 30px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .viewer-section h3 {
+        color: var(--secondary);
+        margin-bottom: 15px;
+        padding-bottom: 5px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 15px;
+    }
+
+    .detail-item {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .detail-label {
+        font-weight: bold;
+        color: var(--dark);
+        margin-bottom: 3px;
+    }
+
+    .detail-value {
+        color: #555;
+    }
+
+    .content-section {
+        background-color: #f9f9f9;
+        padding: 15px;
+        border-radius: 5px;
+        border-left: 3px solid var(--primary);
+    }
+
+    .content-body {
+        line-height: 1.6;
+    }
+
+    .magazine-corner {
+        position: absolute;
+        width: 30px;
+        height: 30px;
+        background-color: var(--primary);
+        opacity: 0.2;
+    }
+
+    .corner-tl {
+        top: 0;
+        left: 0;
+        border-radius: 0 0 15px 0;
+    }
+
+    .corner-tr {
+        top: 0;
+        right: 0;
+        border-radius: 0 0 0 15px;
+    }
+
+    .corner-bl {
+        bottom: 0;
+        left: 0;
+        border-radius: 0 15px 0 0;
+    }
+
+    .corner-br {
+        bottom: 0;
+        right: 0;
+        border-radius: 15px 0 0 0;
+    }
+
+    .media-preview {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3><i class="fas fa-book-open" style="color: #f1faa5;"></i> SRIJAN</h3>
+        </div>
+        <div class="sidebar-menu">
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#" onclick="showTable('conferences')">
+                        <i class="fas fa-calendar-check"></i> Conferences
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showTable('culturalfests')">
+                        <i class="fas fa-music"></i> Cultural Fests
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showTable('edc_cell')">
+                        <i class="fas fa-briefcase"></i> EDC Cell
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showTable('editors')">
+                        <i class="fas fa-edit"></i> Editors
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showTable('events')">
+                        <i class="fas fa-calendar-day"></i> Events
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showTable('faculty_achivements')">
+                        <i class="fas fa-trophy"></i> Faculty Achievements
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showTable('faculty_publication')">
+                        <i class="fas fa-book"></i> Faculty Publications
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showTable('industrial_visits')">
+                        <i class="fas fa-industry"></i> Industrial Visits
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showTable('pd_eml')">
+                        <i class="fas fa-chalkboard-teacher"></i> PD & EML
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showTable('placements')">
+                        <i class="fas fa-user-tie"></i> Placements
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showTable('ranks_rewards')">
+                        <i class="fas fa-medal"></i> Ranks & Rewards
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showTable('specialevent')">
+                        <i class="fas fa-star"></i> Special Events
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showTable('sports')">
+                        <i class="fas fa-running"></i> Sports
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <div class="header animate__animated animate__fadeIn">
+            <button class="sidebar-toggle" id="sidebarToggle" data-bs-toggle="tooltip" data-bs-placement="right" title="Toggle Sidebar">
+                <i class="fas fa-bars"></i>
+            </button>
+            <h2 id="tableTitle" class="text-gradient">Magazine Dashboard</h2>
+            <div>
+                <button class="btn btn-primary" id="refreshData" data-bs-toggle="tooltip" title="Refresh Data">
+                    <i class="fas fa-sync-alt me-2"></i> Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        <% if (typeof error !== 'undefined' && error) { %>
+          <div class="alert alert-danger animate__animated animate__shakeX shadow-soft">
+            <i class="fas fa-exclamation-circle me-2"></i> <%= error %>
+          </div>
+        <% } %>
+
+        <!-- Success Message -->
+        <% if (typeof success !== 'undefined' && success) { %>
+          <div class="alert alert-success animate__animated animate__fadeIn shadow-soft">
+            <i class="fas fa-check-circle me-2"></i> <%= success %>
+          </div>
+        <% } %>
+
+        <!-- Table Tabs -->
+        <div class="table-tabs mb-4 animate__animated animate__fadeIn">
+            <div class="table-tab active" onclick="showTable('conferences')">Conferences</div>
+            <div class="table-tab" onclick="showTable('culturalfests')">Cultural Fests</div>
+            <div class="table-tab" onclick="showTable('edc_cell')">EDC Cell</div>
+            <div class="table-tab" onclick="showTable('editors')">Editors</div>
+            <div class="table-tab" onclick="showTable('events')">Events</div>
+            <div class="table-tab" onclick="showTable('faculty_achivements')">Faculty Achievements</div>
+            <div class="table-tab" onclick="showTable('faculty_publication')">Faculty Publications</div>
+            <div class="table-tab" onclick="showTable('industrial_visits')">Industrial Visits</div>
+            <div class="table-tab" onclick="showTable('pd_eml')">PD & EML</div>
+            <div class="table-tab" onclick="showTable('placements')">Placements</div>
+            <div class="table-tab" onclick="showTable('ranks_rewards')">Ranks & Rewards</div>
+            <div class="table-tab" onclick="showTable('specialevent')">Special Events</div>
+            <div class="table-tab" onclick="showTable('sports')">Sports</div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div class="loading-spinner" id="loadingSpinner">
+            <div class="spinner"></div>
+            <p class="mt-3 text-muted">Loading data, please wait...</p>
+        </div>
+
+        <!-- Conferences Table -->
+        <div class="table-container active animate-pop" id="conferencesTableContainer">
+            <div class="card hover-scale">
+                <div class="card-header">
+                    <h3><i class="fas fa-calendar-check me-2"></i>Conferences</h3>
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-success">
+                            <i class="fas fa-database me-1"></i> <%= conferences.length %> Records
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <% if (conferences && conferences.length > 0) { %>
+                        <div class="table-responsive">
+                            <table id="conferencesTable" class="table table-hover w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Level</th>
+                                        <th>Presenter</th>
+                                        <th>Date</th>
+                                        <th>Image</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% conferences.forEach(conference => { %>
+                                        <tr>
+                                            <td><strong><%= conference.title %></strong></td>
+                                            <td><span class="badge bg-primary"><%= conference.level %></span></td>
+                                            <td><%= conference.presenter_name %></td>
+                                            <td>
+                                                <% if (conference.date) { %>
+                                                    <span class="badge bg-dark">
+                                                        <%= new Date(conference.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %>
+                                                    </span>
+                                                <% } else { %>
+                                                    N/A
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <% if (conference.picture) { %>
+                                                    <img src="<%= conference.picture %>" class="media-preview" 
+                                                         onclick="showMedia('<%= conference.picture %>', 'image')">
+                                                <% } else { %>
+                                                    <span class="badge bg-secondary">No image</span>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-sm btn-info" 
+                                                        onclick="viewConferenceDetails('<%= conference.id %>')"
+                                                        data-bs-toggle="tooltip" title="View Details">
+                                                    <i class="fas fa-eye me-1"></i> View
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } else { %>
+                        <div class="alert alert-info shadow-soft">
+                            <i class="fas fa-info-circle me-2"></i> No conferences found in the database.
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cultural Fests Table -->
+        <div class="table-container" id="culturalfestsTableContainer">
+            <div class="card hover-scale">
+                <div class="card-header">
+                    <h3><i class="fas fa-music me-2"></i>Cultural Fests</h3>
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-success">
+                            <i class="fas fa-database me-1"></i> <%= culturalfests.length %> Records
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <% if (culturalfests && culturalfests.length > 0) { %>
+                        <div class="table-responsive">
+                            <table id="culturalfestsTable" class="table table-hover w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Event Name</th>
+                                        <th>Club</th>
+                                        <th>Date</th>
+                                        <th>Image</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% culturalfests.forEach(fest => { %>
+                                        <tr>
+                                            <td><strong><%= fest.eventname %></strong></td>
+                                            <td><span class="badge bg-primary"><%= fest.club_name %></span></td>
+                                            <td>
+                                                <% if (fest.date) { %>
+                                                    <span class="badge bg-dark">
+                                                        <%= new Date(fest.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %>
+                                                    </span>
+                                                <% } else { %>
+                                                    N/A
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <% if (fest.picture) { %>
+                                                    <img src="<%= fest.picture %>" class="media-preview" 
+                                                         onclick="showMedia('<%= fest.picture %>', 'image')">
+                                                <% } else { %>
+                                                    <span class="badge bg-secondary">No image</span>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-sm btn-info" 
+                                                        onclick="viewCulturalFestDetails('<%= fest.id %>')"
+                                                        data-bs-toggle="tooltip" title="View Details">
+                                                    <i class="fas fa-eye me-1"></i> View
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } else { %>
+                        <div class="alert alert-info shadow-soft">
+                            <i class="fas fa-info-circle me-2"></i> No cultural fests found in the database.
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- EDC Cell Table -->
+        <div class="table-container" id="edc_cellTableContainer">
+            <div class="card hover-scale">
+                <div class="card-header">
+                    <h3><i class="fas fa-briefcase me-2"></i>EDC Cell</h3>
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-success">
+                            <i class="fas fa-database me-1"></i> <%= edc_cell.length %> Records
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <% if (edc_cell && edc_cell.length > 0) { %>
+                        <div class="table-responsive">
+                            <table id="edc_cellTable" class="table table-hover w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Date</th>
+                                        <th>Image</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% edc_cell.forEach(activity => { %>
+                                        <tr>
+                                            <td><strong><%= activity.title %></strong></td>
+                                            <td>
+                                                <% if (activity.date) { %>
+                                                    <span class="badge bg-dark">
+                                                        <%= new Date(activity.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %>
+                                                    </span>
+                                                <% } else { %>
+                                                    N/A
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <% if (activity.picture) { %>
+                                                    <img src="<%= activity.picture %>" class="media-preview" 
+                                                         onclick="showMedia('<%= activity.picture %>', 'image')">
+                                                <% } else { %>
+                                                    <span class="badge bg-secondary">No image</span>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-sm btn-info" 
+                                                        onclick="viewEdcCellDetails('<%= activity.id %>')"
+                                                        data-bs-toggle="tooltip" title="View Details">
+                                                    <i class="fas fa-eye me-1"></i> View
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } else { %>
+                        <div class="alert alert-info shadow-soft">
+                            <i class="fas fa-info-circle me-2"></i> No EDC Cell activities found in the database.
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- Editors Table -->
+        <div class="table-container" id="editorsTableContainer">
+            <div class="card hover-scale">
+                <div class="card-header">
+                    <h3><i class="fas fa-edit me-2"></i>Editors</h3>
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-success">
+                            <i class="fas fa-database me-1"></i> <%= editors.length %> Records
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <% if (editors && editors.length > 0) { %>
+                        <div class="table-responsive">
+                            <table id="editorsTable" class="table table-hover w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Role</th>
+                                        <th>Editor ID</th>
+                                        <th>Image</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% editors.forEach(editor => { %>
+                                        <tr>
+                                            <td><strong><%= editor.editorname %></strong></td>
+                                            <td><span class="badge bg-primary"><%= editor.role %></span></td>
+                                            <td><%= editor.editorid %></td>
+                                            <td>
+<% if (editor.picture) { %>
+<img src="/uploads/images/<%= editor.picture %>" class="media-preview" 
+     onclick="showMedia('/uploads/images/<%= editor.picture %>', 'image')">
+<% } else { %>
+    <span class="badge bg-secondary">No image</span>
+<% } %>
+</td>
+
+                                            <td>
+                                                <button class="btn btn-sm btn-info" 
+                                                        onclick="viewEditorDetails('<%= editor.id %>')"
+                                                        data-bs-toggle="tooltip" title="View Details">
+                                                    <i class="fas fa-eye me-1"></i> View
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } else { %>
+                        <div class="alert alert-info shadow-soft">
+                            <i class="fas fa-info-circle me-2"></i> No editors found in the database.
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- Events Table -->
+        <div class="table-container" id="eventsTableContainer">
+            <div class="card hover-scale">
+                <div class="card-header">
+                    <h3><i class="fas fa-calendar-day me-2"></i>Events</h3>
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-success">
+                            <i class="fas fa-database me-1"></i> <%= events.length %> Records
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <% if (events && events.length > 0) { %>
+                        <div class="table-responsive">
+                            <table id="eventsTable" class="table table-hover w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Event Name</th>
+                                        <th>Club</th>
+                                        <th>Date</th>
+                                        <th>Faculty Coordinator</th>
+                                        <th>President</th>
+                                        <th>Members</th>
+                                        <th>Images</th>
+                                        <th>Videos</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% events.forEach(event => { %>
+                                        <tr>
+                                            <td><strong><%= event.eventname %></strong></td>
+                                            <td>
+                                                <span class="badge bg-primary">
+                                                    <%= event.club_name %>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <% if (event.date) { %>
+                                                    <span class="badge bg-dark">
+                                                        <%= new Date(event.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %>
+                                                    </span>
+                                                <% } else { %>
+                                                    N/A
+                                                <% } %>
+                                            </td>
+                                            <td><%= event.faculty_coordinator || 'N/A' %></td>
+                                            <td><%= event.president || 'N/A' %></td>
+                                            <td>
+                                                <span class="badge bg-info">
+                                                    <%= event.members_count || '0' %>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <% if (event.pictures && event.pictures.length > 0) { %>
+                                                    <div class="position-relative" style="width: 60px; height: 60px;">
+                                                        <img src="<%= event.pictures[0].path %>" class="media-preview" 
+                                                             onclick="showMedia('<%= event.pictures[0].path %>', 'image')">
+                                                        <% if (event.pictures.length > 1) { %>
+                                                            <span class="badge bg-primary position-absolute top-0 start-100 translate-middle">
+                                                                +<%= event.pictures.length - 1 %>
+                                                            </span>
+                                                        <% } %>
+                                                    </div>
+                                                <% } else { %>
+                                                    <span class="badge bg-secondary">No images</span>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <% if (event.videos && event.videos.length > 0) { %>
+                                                    <div class="position-relative" style="width: 60px; height: 60px;">
+                                                        <img src="/images/Videos.jpg" class="media-preview" 
+                                                             onclick="showMedia('<%= event.videos[0].path %>', 'video')">
+                                                        <div class="video-icon">
+                                                            <i class="fas fa-play"></i>
+                                                        </div>
+                                                        <% if (event.videos.length > 1) { %>
+                                                            <span class="badge bg-primary position-absolute top-0 start-100 translate-middle">
+                                                                +<%= event.videos.length - 1 %>
+                                                            </span>
+                                                        <% } %>
+                                                    </div>
+                                                <% } else { %>
+                                                    <span class="badge bg-secondary">No videos</span>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-sm btn-info" 
+                                                        onclick="viewEventDetails('<%= event.id %>')"
+                                                        data-bs-toggle="tooltip" title="View Details">
+                                                    <i class="fas fa-eye me-1"></i> View
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } else { %>
+                        <div class="alert alert-info shadow-soft">
+                            <i class="fas fa-info-circle me-2"></i> No events found in the database.
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- Faculty Achievements Table -->
+        <div class="table-container" id="faculty_achivementsTableContainer">
+            <div class="card hover-scale">
+                <div class="card-header">
+                    <h3><i class="fas fa-trophy me-2"></i>Faculty Achievements</h3>
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-success">
+                            <i class="fas fa-database me-1"></i> <%= faculty_achivements.length %> Records
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <% if (faculty_achivements && faculty_achivements.length > 0) { %>
+                        <div class="table-responsive">
+                            <table id="faculty_achivementsTable" class="table table-hover w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Faculty Name</th>
+                                        <th>Award</th>
+                                        <th>Agency</th>
+                                        <th>Date</th>
+                                        <th>Image</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% faculty_achivements.forEach(achievement => { %>
+                                        <tr>
+                                            <td><strong><%= achievement.faculty_name %></strong></td>
+                                            <td><%= achievement.reward_name %></td>
+                                            <td><%= achievement.awarding_agencyname %></td>
+                                            <td>
+                                                <% if (achievement.date) { %>
+                                                    <span class="badge bg-dark">
+                                                        <%= new Date(achievement.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %>
+                                                    </span>
+                                                <% } else { %>
+                                                    N/A
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <% if (achievement.picture) { %>
+                                                    <img src="<%= achievement.picture %>" class="media-preview" 
+                                                         onclick="showMedia('<%= achievement.picture %>', 'image')">
+                                                <% } else { %>
+                                                    <span class="badge bg-secondary">No image</span>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-sm btn-info" 
+                                                        onclick="viewFacultyAchievementDetails('<%= achievement.id %>')"
+                                                        data-bs-toggle="tooltip" title="View Details">
+                                                    <i class="fas fa-eye me-1"></i> View
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } else { %>
+                        <div class="alert alert-info shadow-soft">
+                            <i class="fas fa-info-circle me-2"></i> No faculty achievements found in the database.
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- Faculty Publications Table -->
+        <div class="table-container" id="faculty_publicationTableContainer">
+            <div class="card hover-scale">
+                <div class="card-header">
+                    <h3><i class="fas fa-book me-2"></i>Faculty Publications</h3>
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-success">
+                            <i class="fas fa-database me-1"></i> <%= faculty_publication.length %> Records
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <% if (faculty_publication && faculty_publication.length > 0) { %>
+                        <div class="table-responsive">
+                            <table id="faculty_publicationTable" class="table table-hover w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Paper Title</th>
+                                        <th>Author</th>
+                                        <th>Department</th>
+                                        <th>Journal</th>
+                                        <th>Year</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% faculty_publication.forEach(publication => { %>
+                                        <tr>
+                                            <td><strong><%= publication.title_ofpaper %></strong></td>
+                                            <td><%= publication.author_name %></td>
+                                            <td><span class="badge bg-primary"><%= publication.department %></span></td>
+                                            <td><%= publication.journal_name %></td>
+                                            <td><span class="badge bg-dark"><%= publication.publication_year %></span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-info" 
+                                                        onclick="viewFacultyPublicationDetails('<%= publication.id %>')"
+                                                        data-bs-toggle="tooltip" title="View Details">
+                                                    <i class="fas fa-eye me-1"></i> View
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } else { %>
+                        <div class="alert alert-info shadow-soft">
+                            <i class="fas fa-info-circle me-2"></i> No faculty publications found in the database.
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- Industrial Visits Table -->
+        <div class="table-container" id="industrial_visitsTableContainer">
+            <div class="card hover-scale">
+                <div class="card-header">
+                    <h3><i class="fas fa-industry me-2"></i>Industrial Visits</h3>
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-success">
+                            <i class="fas fa-database me-1"></i> <%= industrial_visits.length %> Records
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <% if (industrial_visits && industrial_visits.length > 0) { %>
+                        <div class="table-responsive">
+                            <table id="industrial_visitsTable" class="table table-hover w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Company</th>
+                                        <th>Location</th>
+                                        <th>Visit Date</th>
+                                        <th>Students</th>
+                                        <th>Faculty</th>
+                                        <th>Image</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% industrial_visits.forEach(visit => { %>
+                                        <tr>
+                                            <td><strong><%= visit.companyname %></strong></td>
+                                            <td><%= visit.location %></td>
+                                            <td>
+                                                <% if (visit.visitdate) { %>
+                                                    <span class="badge bg-dark">
+                                                        <%= new Date(visit.visitdate).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %>
+                                                    </span>
+                                                <% } else { %>
+                                                    N/A
+                                                <% } %>
+                                            </td>
+                                            <td><span class="badge bg-info"><%= visit.student_participants || '0' %></span></td>
+                                            <td><%= visit.faculty_in_charge || 'N/A' %></td>
+                                            <td>
+                                                <% if (visit.picture) { %>
+                                                    <img src="<%= visit.picture %>" class="media-preview" 
+                                                         onclick="showMedia('<%= visit.picture %>', 'image')">
+                                                <% } else { %>
+                                                    <span class="badge bg-secondary">No image</span>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-sm btn-info" 
+                                                        onclick="viewIndustrialVisitDetails('<%= visit.id %>')"
+                                                        data-bs-toggle="tooltip" title="View Details">
+                                                    <i class="fas fa-eye me-1"></i> View
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } else { %>
+                        <div class="alert alert-info shadow-soft">
+                            <i class="fas fa-info-circle me-2"></i> No industrial visits found in the database.
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- PD & EML Table -->
+        <div class="table-container" id="pd_emlTableContainer">
+            <div class="card hover-scale">
+                <div class="card-header">
+                    <h3><i class="fas fa-chalkboard-teacher me-2"></i>PD & EML</h3>
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-success">
+                            <i class="fas fa-database me-1"></i> <%= pd_eml.length %> Records
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <% if (pd_eml && pd_eml.length > 0) { %>
+                        <div class="table-responsive">
+                            <table id="pd_emlTable" class="table table-hover w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Date</th>
+                                        <th>Image</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% pd_eml.forEach(program => { %>
+                                        <tr>
+                                            <td><strong><%= program.title %></strong></td>
+                                            <td>
+                                                <% if (program.date) { %>
+                                                    <span class="badge bg-dark">
+                                                        <%= new Date(program.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %>
+                                                    </span>
+                                                <% } else { %>
+                                                    N/A
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <% if (program.picture) { %>
+                                                    <img src="<%= program.picture %>" class="media-preview" 
+                                                         onclick="showMedia('<%= program.picture %>', 'image')">
+                                                <% } else { %>
+                                                    <span class="badge bg-secondary">No image</span>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-sm btn-info" 
+                                                        onclick="viewPdEmlDetails('<%= program.id %>')"
+                                                        data-bs-toggle="tooltip" title="View Details">
+                                                    <i class="fas fa-eye me-1"></i> View
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } else { %>
+                        <div class="alert alert-info shadow-soft">
+                            <i class="fas fa-info-circle me-2"></i> No PD & EML programs found in the database.
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- Placements Table -->
+        <div class="table-container" id="placementsTableContainer">
+            <div class="card hover-scale">
+                <div class="card-header">
+                    <h3><i class="fas fa-user-tie me-2"></i>Placements</h3>
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-success">
+                            <i class="fas fa-database me-1"></i> <%= placements.length %> Records
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <% if (placements && placements.length > 0) { %>
+                        <div class="table-responsive">
+                            <table id="placementsTable" class="table table-hover w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Company</th>
+                                        <th>Job Profile</th>
+                                        <th>Department</th>
+                                        <th>Year</th>
+                                        <th>CTC</th>
+                                        <th>Date</th>
+                                        <th>Image</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% placements.forEach(placement => { %>
+                                        <tr>
+                                            <td><strong><%= placement.student_name %></strong></td>
+                                            <td><%= placement.company_name %></td>
+                                            <td><%= placement.job_profile %></td>
+                                            <td><span class="badge bg-primary"><%= placement.department %></span></td>
+                                            <td><span class="badge bg-dark"><%= placement.academic_year %></span></td>
+                                            <td><span class="badge bg-success"><%= placement.ctc %></span></td>
+                                            <td>
+                                                <% if (placement.date) { %>
+                                                    <span class="badge bg-dark">
+                                                        <%= new Date(placement.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %>
+                                                    </span>
+                                                <% } else { %>
+                                                    N/A
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <% if (placement.picture) { %>
+                                                    <img src="<%= placement.picture %>" class="media-preview" 
+                                                         onclick="showMedia('<%= placement.picture %>', 'image')">
+                                                <% } else { %>
+                                                    <span class="badge bg-secondary">No image</span>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-sm btn-info" 
+                                                        onclick="viewPlacementDetails('<%= placement.id %>')"
+                                                        data-bs-toggle="tooltip" title="View Details">
+                                                    <i class="fas fa-eye me-1"></i> View
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } else { %>
+                        <div class="alert alert-info shadow-soft">
+                            <i class="fas fa-info-circle me-2"></i> No placements found in the database.
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ranks & Rewards Table -->
+        <div class="table-container" id="ranks_rewardsTableContainer">
+            <div class="card hover-scale">
+                <div class="card-header">
+                    <h3><i class="fas fa-medal me-2"></i>Ranks & Rewards</h3>
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-success">
+                            <i class="fas fa-database me-1"></i> <%= ranks_rewards.length %> Records
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <% if (ranks_rewards && ranks_rewards.length > 0) { %>
+                        <div class="table-responsive">
+                            <table id="ranks_rewardsTable" class="table table-hover w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Student Name</th>
+                                        <th>Department</th>
+                                        <th>Achievement</th>
+                                        <th>Date</th>
+                                        <th>Image</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% ranks_rewards.forEach(reward => { %>
+                                        <tr>
+                                            <td><strong><%= reward.student_name %></strong></td>
+                                            <td><span class="badge bg-primary"><%= reward.department %></span></td>
+                                            <td><%= reward.achievement %></td>
+                                            <td>
+                                                <% if (reward.date) { %>
+                                                    <span class="badge bg-dark">
+                                                        <%= new Date(reward.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %>
+                                                    </span>
+                                                <% } else { %>
+                                                    N/A
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <% if (reward.picture) { %>
+                                                    <img src="<%= reward.picture %>" class="media-preview" 
+                                                         onclick="showMedia('<%= reward.picture %>', 'image')">
+                                                <% } else { %>
+                                                    <span class="badge bg-secondary">No image</span>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-sm btn-info" 
+                                                        onclick="viewRankRewardDetails('<%= reward.id %>')"
+                                                        data-bs-toggle="tooltip" title="View Details">
+                                                    <i class="fas fa-eye me-1"></i> View
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } else { %>
+                        <div class="alert alert-info shadow-soft">
+                            <i class="fas fa-info-circle me-2"></i> No ranks & rewards found in the database.
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- Special Events Table -->
+        <div class="table-container" id="specialeventTableContainer">
+            <div class="card hover-scale">
+                <div class="card-header">
+                    <h3><i class="fas fa-star me-2"></i>Special Events</h3>
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-success">
+                            <i class="fas fa-database me-1"></i> <%= specialevent.length %> Records
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <% if (specialevent && specialevent.length > 0) { %>
+                        <div class="table-responsive">
+                            <table id="specialeventTable" class="table table-hover w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Event Name</th>
+                                        <th>Date</th>
+                                        <th>Image</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% specialevent.forEach(event => { %>
+                                        <tr>
+                                            <td><strong><%= event.specialeventname %></strong></td>
+                                            <td>
+                                                <% if (event.date) { %>
+                                                    <span class="badge bg-dark">
+                                                        <%= new Date(event.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %>
+                                                    </span>
+                                                <% } else { %>
+                                                    N/A
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <% if (event.picture) { %>
+                                                    <img src="<%= event.picture %>" class="media-preview" 
+                                                         onclick="showMedia('<%= event.picture %>', 'image')">
+                                                <% } else { %>
+                                                    <span class="badge bg-secondary">No image</span>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-sm btn-info" 
+                                                        onclick="viewSpecialEventDetails('<%= event.specialeventid %>')"
+                                                        data-bs-toggle="tooltip" title="View Details">
+                                                    <i class="fas fa-eye me-1"></i> View
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } else { %>
+                        <div class="alert alert-info shadow-soft">
+                            <i class="fas fa-info-circle me-2"></i> No special events found in the database.
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sports Table -->
+        <div class="table-container" id="sportsTableContainer">
+            <div class="card hover-scale">
+                <div class="card-header">
+                    <h3><i class="fas fa-running me-2"></i>Sports</h3>
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-success">
+                            <i class="fas fa-database me-1"></i> <%= sports.length %> Records
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <% if (sports && sports.length > 0) { %>
+                        <div class="table-responsive">
+                            <table id="sportsTable" class="table table-hover w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Event</th>
+                                        <th>Sport Type</th>
+                                        <th>Winner</th>
+                                        <th>Runner-up</th>
+                                        <th>Best Player</th>
+                                        <th>Date</th>
+                                        <th>Image</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% sports.forEach(sport => { %>
+                                        <tr>
+                                            <td><strong><%= sport.eventname %></strong></td>
+                                            <td><span class="badge bg-primary"><%= sport.sport_type %></span></td>
+                                            <td><%= sport.winner_team %></td>
+                                            <td><%= sport.runner_up_team %></td>
+                                            <td><%= sport.best_player %></td>
+                                            <td>
+                                                <% if (sport.event_date) { %>
+                                                    <span class="badge bg-dark">
+                                                        <%= new Date(sport.event_date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %>
+                                                    </span>
+                                                <% } else { %>
+                                                    N/A
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <% if (sport.picture) { %>
+                                                    <img src="<%= sport.picture %>" class="media-preview" 
+                                                         onclick="showMedia('<%= sport.picture %>', 'image')">
+                                                <% } else { %>
+                                                    <span class="badge bg-secondary">No image</span>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-sm btn-info" 
+                                                        onclick="viewSportDetails('<%= sport.id %>')"
+                                                        data-bs-toggle="tooltip" title="View Details">
+                                                    <i class="fas fa-eye me-1"></i> View
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } else { %>
+                        <div class="alert alert-info shadow-soft">
+                            <i class="fas fa-info-circle me-2"></i> No sports events found in the database.
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detail Viewer Modal -->
+        <div class="modal fade" id="detailViewerModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="viewerModalTitle">Event Details</h5>
+                        <div>
+                            <button id="downloadPdf" class="btn btn-primary me-2">
+                                <i class="fas fa-download me-1"></i> Download PDF
+                            </button>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                    </div>
+                    <div class="modal-body" id="viewerContent">
+                        <!-- Content will be loaded here in a structured format -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Media Modal -->
+        <div class="modal fade" id="mediaModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Media Preview</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <img id="mediaModalImage" src="" class="media-modal-img" style="display: none;">
+                        <video id="mediaModalVideo" controls class="media-modal-video" style="display: none;"></video>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Action Button -->
+        <div class="fab" onclick="scrollToTop()" data-bs-toggle="tooltip" title="Back to Top">
+            <i class="fas fa-arrow-up"></i>
+        </div>
+    </div>
+
+    <!-- JavaScript Libraries -->
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+    // Store data globally - safely handle undefined cases
+    const eventsData = <%- JSON.stringify(events || []) %>;
+    const editorsData = <%- JSON.stringify(editors || []) %>;
+    const conferencesData = <%- JSON.stringify(conferences || []) %>;
+    const culturalfestsData = <%- JSON.stringify(culturalfests || []) %>;
+    const edc_cellData = <%- JSON.stringify(edc_cell || []) %>;
+    const faculty_achivementsData = <%- JSON.stringify(faculty_achivements || []) %>;
+    const faculty_publicationData = <%- JSON.stringify(faculty_publication || []) %>;
+    const industrial_visitsData = <%- JSON.stringify(industrial_visits || []) %>;
+    const pd_emlData = <%- JSON.stringify(pd_eml || []) %>;
+    const placementsData = <%- JSON.stringify(placements || []) %>;
+    const ranks_rewardsData = <%- JSON.stringify(ranks_rewards || []) %>;
+    const specialeventData = <%- JSON.stringify(specialevent || []) %>;
+    const sportsData = <%- JSON.stringify(sports || []) %>;
+    
+    // DataTables instances
+    let eventsTable, editorsTable, conferencesTable, culturalfestsTable, edc_cellTable;
+    let faculty_achivementsTable, faculty_publicationTable, industrial_visitsTable, pd_emlTable;
+    let placementsTable, ranks_rewardsTable, specialeventTable, sportsTable;
+    
+    // DOM Ready
+    $(document).ready(function() {
+        // Initialize all DataTables
+        initializeDataTables();
+        
+        // Initialize sidebar toggle for mobile
+        $('#sidebarToggle').click(function() {
+            $('#sidebar').toggleClass('active');
+        });
+
+        // Initialize refresh button
+        $('#refreshData').click(function() {
+            location.reload();
+        });
+        
+        // Show conferences table by default
+        showTable('conferences');
+        
+        // Show/hide floating action button based on scroll position
+        $(window).scroll(function() {
+            if ($(this).scrollTop() > 300) {
+                $('.fab').addClass('visible');
+            } else {
+                $('.fab').removeClass('visible');
+            }
+        });
+
+        // Initialize tooltips
+        $('[data-bs-toggle="tooltip"]').tooltip({
+            trigger: 'hover',
+            animation: true
+        });
+    });
+    
+    // Initialize all DataTables
+    function initializeDataTables() {
+        const tableOptions = {
+            responsive: true,
+            pageLength: 10,
+            lengthMenu: [10, 25, 50, 100],
+            dom: '<"top"lf>rt<"bottom"ip>',
+            language: {
+                search: "_INPUT_",
+                searchPlaceholder: "Search...",
+                lengthMenu: "Show _MENU_ entries",
+                info: "Showing _START_ to _END_ of _TOTAL_ entries",
+                infoEmpty: "Showing 0 to 0 of 0 entries",
+                infoFiltered: "(filtered from _MAX_ total entries)",
+                zeroRecords: "No matching records found",
+                paginate: {
+                    first: "First",
+                    last: "Last",
+                    next: "Next",
+                    previous: "Previous"
+                }
+            },
+            initComplete: function() {
+                // Add custom search input styling
+                $('.dataTables_filter input').addClass('form-control');
+                $('.dataTables_length select').addClass('form-select');
+            }
+        };
+        
+        if ($('#eventsTable').length) eventsTable = $('#eventsTable').DataTable(tableOptions);
+        if ($('#editorsTable').length) editorsTable = $('#editorsTable').DataTable(tableOptions);
+        if ($('#conferencesTable').length) conferencesTable = $('#conferencesTable').DataTable(tableOptions);
+        if ($('#culturalfestsTable').length) culturalfestsTable = $('#culturalfestsTable').DataTable(tableOptions);
+        if ($('#edc_cellTable').length) edc_cellTable = $('#edc_cellTable').DataTable(tableOptions);
+        if ($('#faculty_achivementsTable').length) faculty_achivementsTable = $('#faculty_achivementsTable').DataTable(tableOptions);
+        if ($('#faculty_publicationTable').length) faculty_publicationTable = $('#faculty_publicationTable').DataTable(tableOptions);
+        if ($('#industrial_visitsTable').length) industrial_visitsTable = $('#industrial_visitsTable').DataTable(tableOptions);
+        if ($('#pd_emlTable').length) pd_emlTable = $('#pd_emlTable').DataTable(tableOptions);
+        if ($('#placementsTable').length) placementsTable = $('#placementsTable').DataTable(tableOptions);
+        if ($('#ranks_rewardsTable').length) ranks_rewardsTable = $('#ranks_rewardsTable').DataTable(tableOptions);
+        if ($('#specialeventTable').length) specialeventTable = $('#specialeventTable').DataTable(tableOptions);
+        if ($('#sportsTable').length) sportsTable = $('#sportsTable').DataTable(tableOptions);
+    }
+
+    // Function to show a specific table
+    function showTable(tableName) {
+        // Hide all table containers
+        $('.table-container').removeClass('active').hide();
+        
+        // Show loading spinner
+        $('#loadingSpinner').show();
+        
+        // Update active tab in sidebar
+        $('.sidebar-menu .nav-link').removeClass('active');
+        $(`.sidebar-menu .nav-link[onclick*="${tableName}"]`).addClass('active');
+        
+        // Update active tab in tabs
+        $('.table-tab').removeClass('active');
+        $(`.table-tab[onclick*="${tableName}"]`).addClass('active');
+        
+        // Update table title
+        const tableTitle = $(`.sidebar-menu .nav-link[onclick*="${tableName}"]`).text().trim();
+        $('#tableTitle').text(tableTitle);
+        
+        // Show the selected table after a small delay (for animation)
+        setTimeout(() => {
+            $(`#${tableName}TableContainer`).addClass('active').show();
+            $('#loadingSpinner').hide();
+            
+            // Scroll to the table
+            $('html, body').animate({
+                scrollTop: $(`#${tableName}TableContainer`).offset().top - 20
+            }, 500);
+        }, 300);
+    }
+    
+    // Function to scroll to top
+    function scrollToTop() {
+        $('html, body').animate({ scrollTop: 0 }, 'smooth');
+    }
+    
+    // Global function to open detail viewer for any data type
+    function openDetailViewer(data, type) {
+        const modal = new bootstrap.Modal(document.getElementById('detailViewerModal'));
+        const viewerContent = document.getElementById('viewerContent');
+        const title = document.getElementById('viewerModalTitle');
+        
+        // Clear previous content
+        viewerContent.innerHTML = '';
+        
+        // Set title based on type
+        title.textContent = getTitleForType(data, type);
+        
+        // Create viewer content
+        const viewerPage = document.createElement('div');
+        viewerPage.className = 'viewer-page';
+        viewerPage.id = 'pdfContent';
+        
+        // Add watermark for PDF
+        const watermark = document.createElement('div');
+        watermark.className = 'watermark';
+        watermark.textContent = 'Magazine';
+        viewerPage.appendChild(watermark);
+        
+        // Add decorative corners
+        addDecorativeCorners(viewerPage);
+        
+        // Add header with title
+        const header = createViewerHeader(data, type);
+        viewerPage.appendChild(header);
+        
+        // Add main details section
+        const detailsSection = createDetailsSection(data, type);
+        viewerPage.appendChild(detailsSection);
+        
+        // Add description if available
+        if (data.description || data.activities || data.clubdescription) {
+            const descSection = createDescriptionSection(data);
+            viewerPage.appendChild(descSection);
+        }
+        
+        // Add media gallery if available
+        if (hasMedia(data)) {
+            const mediaSection = createMediaSection(data);
+            viewerPage.appendChild(mediaSection);
+        }
+        
+        viewerContent.appendChild(viewerPage);
+        
+        // Set up PDF download button
+        document.getElementById('downloadPdf').onclick = () => downloadAsPdf(title.textContent, viewerPage);
+        
+        modal.show();
+    }
+
+    // Helper function to get appropriate title for each type
+    function getTitleForType(data, type) {
+        switch(type) {
+            case 'event': return data.eventname || "Event Details";
+            case 'editor': return data.editorname || "Editor Details";
+            case 'conference': return data.title || "Conference Details";
+            case 'culturalfest': return data.eventname || "Cultural Fest Details";
+            case 'edc_activity': return data.title || "EDC Activity Details";
+            case 'faculty_achievement': return `${data.faculty_name}'s Achievement` || "Faculty Achievement";
+            case 'faculty_publication': return data.title_ofpaper || "Faculty Publication";
+            case 'industrial_visit': return data.companyname || "Industrial Visit";
+            case 'pd_eml': return data.title || "PD & EML Program";
+            case 'placement': return `${data.student_name}'s Placement` || "Placement Details";
+            case 'rank_reward': return `${data.student_name}'s Achievement` || "Rank/Reward";
+            case 'special_event': return data.specialeventname || "Special Event";
+            case 'sport': return data.eventname || "Sports Event";
+            default: return 'Details';
+        }
+    }
+
+    // Add decorative corners to the viewer page
+    function addDecorativeCorners(container) {
+        const corners = ['tl', 'tr', 'bl', 'br'];
+        corners.forEach(pos => {
+            const corner = document.createElement('div');
+            corner.className = `magazine-corner corner-${pos}`;
+            container.appendChild(corner);
+        });
+    }
+
+    // Create the header section of the viewer
+    function createViewerHeader(data, type) {
+        const header = document.createElement('div');
+        header.className = 'viewer-header';
+        
+        let subtitle = '';
+        if (type === 'event') subtitle = data.club_name || '';
+        if (type === 'editor') subtitle = data.role || '';
+        if (type === 'conference') subtitle = data.presenter_name || '';
+        if (type === 'culturalfest') subtitle = data.club_name || '';
+        if (type === 'edc_activity') subtitle = '';
+        if (type === 'faculty_achievement') subtitle = data.awarding_agencyname || '';
+        if (type === 'faculty_publication') subtitle = data.journal_name || '';
+        if (type === 'industrial_visit') subtitle = data.location || '';
+        if (type === 'pd_eml') subtitle = '';
+        if (type === 'placement') subtitle = data.company_name || '';
+        if (type === 'rank_reward') subtitle = data.department || '';
+        if (type === 'special_event') subtitle = '';
+        if (type === 'sport') subtitle = data.sport_type || '';
+        
+        header.innerHTML = `
+            <h2>${getTitleForType(data, type)}</h2>
+            ${subtitle ? `<p class="text-muted">${subtitle}</p>` : ''}
+            <div class="header-divider"></div>
+        `;
+        
+        return header;
+    }
+
+    // Create the main details section
+    function createDetailsSection(data, type) {
+        const section = document.createElement('div');
+        section.className = 'viewer-section';
+        
+        let detailsHtml = '<h3>Details</h3><div class="details-grid">';
+        
+        // Common date formatting
+        const eventDate = data.date ? new Date(data.date).toLocaleDateString('en-US', {
+            year: 'numeric', month: 'long', day: 'numeric'
+        }) : 'Not specified';
+        
+        // Generate details based on type
+        switch(type) {
+            case 'event':
+                detailsHtml += `
+                    <div class="detail-item">
+                        <span class="detail-label">Club Name:</span>
+                        <span class="detail-value">${data.club_name || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Date:</span>
+                        <span class="detail-value">${eventDate}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Faculty Coordinator:</span>
+                        <span class="detail-value">${data.faculty_coordinator || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">President:</span>
+                        <span class="detail-value">${data.president || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Members Count:</span>
+                        <span class="detail-value">${data.members_count || '0'}</span>
+                    </div>
+                `;
+                break;
+                
+            case 'editor':
+                detailsHtml += `
+                    <div class="detail-item">
+                        <span class="detail-label">Role:</span>
+                        <span class="detail-value">${data.role || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Editor ID:</span>
+                        <span class="detail-value">${data.editorid || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Created At:</span>
+                        <span class="detail-value">${new Date(data.created_at).toLocaleDateString() || 'N/A'}</span>
+                    </div>
+                `;
+                break;
+                
+            case 'conference':
+                detailsHtml += `
+                    <div class="detail-item">
+                        <span class="detail-label">Level:</span>
+                        <span class="detail-value">${data.level || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Presenter:</span>
+                        <span class="detail-value">${data.presenter_name || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Date:</span>
+                        <span class="detail-value">${eventDate}</span>
+                    </div>
+                `;
+                break;
+                
+            case 'culturalfest':
+                detailsHtml += `
+                    <div class="detail-item">
+                        <span class="detail-label">Club:</span>
+                        <span class="detail-value">${data.club_name || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Date:</span>
+                        <span class="detail-value">${eventDate}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Created At:</span>
+                        <span class="detail-value">${new Date(data.created_at).toLocaleDateString() || 'N/A'}</span>
+                    </div>
+                `;
+                break;
+                
+            case 'edc_activity':
+                detailsHtml += `
+                    <div class="detail-item">
+                        <span class="detail-label">Date:</span>
+                        <span class="detail-value">${eventDate}</span>
+                    </div>
+                `;
+                break;
+                
+            case 'faculty_achievement':
+                detailsHtml += `
+                    <div class="detail-item">
+                        <span class="detail-label">Reward:</span>
+                        <span class="detail-value">${data.reward_name || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Awarding Agency:</span>
+                        <span class="detail-value">${data.awarding_agencyname || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Date:</span>
+                        <span class="detail-value">${eventDate}</span>
+                    </div>
+                `;
+                break;
+                
+            case 'faculty_publication':
+                detailsHtml += `
+                    <div class="detail-item">
+                        <span class="detail-label">Author:</span>
+                        <span class="detail-value">${data.author_name || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Department:</span>
+                        <span class="detail-value">${data.department || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Journal:</span>
+                        <span class="detail-value">${data.journal_name || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Publication Year:</span>
+                        <span class="detail-value">${data.publication_year || 'N/A'}</span>
+                    </div>
+                `;
+                break;
+                
+            case 'industrial_visit':
+                detailsHtml += `
+                    <div class="detail-item">
+                        <span class="detail-label">Location:</span>
+                        <span class="detail-value">${data.location || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Visit Date:</span>
+                        <span class="detail-value">${eventDate}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Student Participants:</span>
+                        <span class="detail-value">${data.student_participants || '0'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Faculty In Charge:</span>
+                        <span class="detail-value">${data.faculty_in_charge || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Created At:</span>
+                        <span class="detail-value">${new Date(data.created_at).toLocaleDateString() || 'N/A'}</span>
+                    </div>
+                `;
+                break;
+                
+            case 'pd_eml':
+                detailsHtml += `
+                    <div class="detail-item">
+                        <span class="detail-label">Date:</span>
+                        <span class="detail-value">${eventDate}</span>
+                    </div>
+                `;
+                break;
+                
+            case 'placement':
+                detailsHtml += `
+                    <div class="detail-item">
+                        <span class="detail-label">Company:</span>
+                        <span class="detail-value">${data.company_name || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Job Profile:</span>
+                        <span class="detail-value">${data.job_profile || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Department:</span>
+                        <span class="detail-value">${data.department || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Academic Year:</span>
+                        <span class="detail-value">${data.academic_year || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">CTC:</span>
+                        <span class="detail-value">${data.ctc || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Date:</span>
+                        <span class="detail-value">${eventDate}</span>
+                    </div>
+                `;
+                break;
+                
+            case 'rank_reward':
+                detailsHtml += `
+                    <div class="detail-item">
+                        <span class="detail-label">Department:</span>
+                        <span class="detail-value">${data.department || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Achievement:</span>
+                        <span class="detail-value">${data.achievement || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Date:</span>
+                        <span class="detail-value">${eventDate}</span>
+                    </div>
+                `;
+                break;
+                
+            case 'special_event':
+                detailsHtml += `
+                    <div class="detail-item">
+                        <span class="detail-label">Date:</span>
+                        <span class="detail-value">${eventDate}</span>
+                    </div>
+                `;
+                break;
+                
+            case 'sport':
+                detailsHtml += `
+                    <div class="detail-item">
+                        <span class="detail-label">Sport Type:</span>
+                        <span class="detail-value">${data.sport_type || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Winner Team:</span>
+                        <span class="detail-value">${data.winner_team || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Runner-up Team:</span>
+                        <span class="detail-value">${data.runner_up_team || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Best Player:</span>
+                        <span class="detail-value">${data.best_player || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Event Date:</span>
+                        <span class="detail-value">${eventDate}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Created At:</span>
+                        <span class="detail-value">${new Date(data.created_at).toLocaleDateString() || 'N/A'}</span>
+                    </div>
+                `;
+                break;
+                
+            default:
+                // Generic fallback for any data with common properties
+                if (data.date) {
+                    detailsHtml += `
+                        <div class="detail-item">
+                            <span class="detail-label">Date:</span>
+                            <span class="detail-value">${eventDate}</span>
+                        </div>
+                    `;
+                }
+        }
+        
+        detailsHtml += '</div>'; // Close details-grid
+        
+        section.innerHTML = detailsHtml;
+        return section;
+    }
+
+    // Create description section
+    function createDescriptionSection(data) {
+        const section = document.createElement('div');
+        section.className = 'viewer-section';
+        
+        let descriptionHtml = '';
+        
+        if (data.clubdescription) {
+            descriptionHtml += `
+                <h3>Club Description</h3>
+                <div class="content-section">
+                    <div class="content-body">
+                        ${data.clubdescription}
+                    </div>
+                </div>
+            `;
+        }
+        
+        if (data.activities) {
+            descriptionHtml += `
+                <h3>Activities</h3>
+                <div class="content-section">
+                    <div class="content-body">
+                        ${data.activities}
+                    </div>
+                </div>
+            `;
+        }
+        
+        if (data.description && !data.clubdescription && !data.activities) {
+            descriptionHtml += `
+                <h3>Description</h3>
+                <div class="content-section">
+                    <div class="content-body">
+                        ${data.description}
+                    </div>
+                </div>
+            `;
+        }
+        
+        section.innerHTML = descriptionHtml;
+        return section;
+    }
+
+    // Check if data has media (images or videos)
+    function hasMedia(data) {
+        return (data.pictures && data.pictures.length > 0) || 
+               (data.videos && data.videos.length > 0) ||
+               (data.picture);
+    }
+
+    // Create media gallery section with 6x4 grid layout
+function createMediaSection(data) {
+    const section = document.createElement('div');
+    section.className = 'viewer-section';
+    
+    let mediaHtml = '<h3>Media Gallery</h3>';
+    
+    // Handle single picture (for editors)
+    if (data.picture) {
+        // Ensure the path is correct
+        let imagePath = data.picture;
+        if (!imagePath.startsWith('/uploads/images/') && !imagePath.startsWith('http')) {
+            imagePath = '/uploads/images/' + imagePath;
+        }
+        
+        mediaHtml += `
+            <div class="media-gallery">
+                <div class="media-item">
+                    <img src="${imagePath}" alt="Image" onclick="showMedia('${imagePath}', 'image')">
+                </div>
+            </div>
+        `;
+    }
+        
+        // Add pictures from array in 6x4 grid
+        if (data.pictures && data.pictures.length > 0) {
+            mediaHtml += `
+                <p class="text-muted mb-3">${data.pictures.length} image(s) available</p>
+                <div class="media-gallery grid-layout">
+            `;
+            
+            // Create rows with 6 columns each
+            const itemsPerRow = 6;
+            const rows = Math.ceil(data.pictures.length / itemsPerRow);
+            
+            for (let row = 0; row < rows; row++) {
+                mediaHtml += '<div class="media-row">';
+                const startIndex = row * itemsPerRow;
+                const endIndex = Math.min(startIndex + itemsPerRow, data.pictures.length);
+                
+                for (let i = startIndex; i < endIndex; i++) {
+                    const pic = data.pictures[i];
+                    mediaHtml += `
+                        <div class="media-item">
+                            <img src="${pic.path}" alt="Image ${i+1}" onclick="showMedia('${pic.path}', 'image')">
+                        </div>
+                    `;
+                }
+                mediaHtml += '</div>'; // Close row
+            }
+            
+            mediaHtml += '</div>'; // Close gallery
+        }
+        
+        // Add videos
+        if (data.videos && data.videos.length > 0) {
+            mediaHtml += `
+                <p class="text-muted mb-3 mt-4">${data.videos.length} video(s) available</p>
+                <div class="media-gallery grid-layout">
+            `;
+            
+            // Create rows with 6 columns each for videos
+            const itemsPerRow = 6;
+            const rows = Math.ceil(data.videos.length / itemsPerRow);
+            
+            for (let row = 0; row < rows; row++) {
+                mediaHtml += '<div class="media-row">';
+                const startIndex = row * itemsPerRow;
+                const endIndex = Math.min(startIndex + itemsPerRow, data.videos.length);
+                
+                for (let i = startIndex; i < endIndex; i++) {
+                    const vid = data.videos[i];
+                    mediaHtml += `
+                        <div class="media-item video">
+                            <img src="/images/video-thumbnail.jpg" alt="Video ${i+1}" onclick="showMedia('${vid.path}', 'video')">
+                        </div>
+                    `;
+                }
+                mediaHtml += '</div>'; // Close row
+            }
+            
+            mediaHtml += '</div>'; // Close gallery
+        }
+        
+        section.innerHTML = mediaHtml;
+        return section;
+    }
+
+    // Download content as PDF with improved handling
+    function downloadAsPdf(title, element) {
+        // Show loading state
+        const btn = document.getElementById('downloadPdf');
+        const originalHtml = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Generating PDF...';
+        btn.disabled = true;
+
+        // Create clone of element to avoid modifying the original
+        const clone = element.cloneNode(true);
+        document.body.appendChild(clone);
+        clone.style.position = 'absolute';
+        clone.style.left = '-9999px';
+        clone.style.width = '900px'; // Set fixed width for consistency
+
+        // Process images to ensure they're loaded
+        const images = clone.getElementsByTagName('img');
+        const imagePromises = [];
+        
+        // Convert all images to data URLs to ensure they work in PDF
+        for (let i = 0; i < images.length; i++) {
+            imagePromises.push(new Promise((resolve) => {
+                if (images[i].complete && images[i].naturalWidth !== 0) {
+                    convertToDataURL(images[i]).then(resolve);
+                } else {
+                    images[i].onload = () => convertToDataURL(images[i]).then(resolve);
+                    images[i].onerror = resolve; // Continue even if image fails to load
+                }
+            }));
+        }
+
+        // Function to convert image to data URL
+        function convertToDataURL(img) {
+            return new Promise((resolve) => {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = img.naturalWidth || img.width;
+                canvas.height = img.naturalHeight || img.height;
+                
+                try {
+                    ctx.drawImage(img, 0, 0);
+                    img.src = canvas.toDataURL('image/jpeg', 0.95);
+                    resolve();
+                } catch (e) {
+                    console.warn("Couldn't convert image to data URL", e);
+                    resolve(); // Resolve even if conversion fails
+                }
+            });
+        }
+
+        // Wait for all images to load (or fail)
+        Promise.all(imagePromises).then(() => {
+            // PDF options
+            const opt = {
+                margin: 10,
+                filename: `${title.replace(/ /g, '_')}.pdf`,
+                image: { 
+                    type: 'jpeg', 
+                    quality: 0.95 
+                },
+                html2canvas: { 
+                    scale: 2,
+                    logging: true,
+                    useCORS: true,
+                    allowTaint: true,
+                    scrollX: 0,
+                    scrollY: 0,
+                    windowWidth: clone.scrollWidth,
+                    windowHeight: clone.scrollHeight
+                },
+                jsPDF: { 
+                    unit: 'mm', 
+                    format: 'a4', 
+                    orientation: 'portrait' 
+                },
+                pagebreak: { 
+                    mode: ['avoid-all', 'css', 'legacy'],
+                    before: '.page-break' // Add class="page-break" to force page breaks
+                }
+            };
+
+            // Generate PDF
+            html2pdf().set(opt).from(clone).save().then(() => {
+                // Clean up
+                document.body.removeChild(clone);
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+            });
+        }).catch(error => {
+            console.error("Error generating PDF:", error);
+            document.body.removeChild(clone);
+            btn.innerHTML = originalHtml;
+            btn.disabled = false;
+            alert("Error generating PDF. Please check console for details.");
+        });
+    }
+
+    // Function to show media in modal
+    function showMedia(src, type) {
+        const modal = new bootstrap.Modal(document.getElementById('mediaModal'));
+        const modalImage = document.getElementById('mediaModalImage');
+        const modalVideo = document.getElementById('mediaModalVideo');
+        
+        if (type === 'image') {
+            modalImage.src = src;
+            modalImage.style.display = 'block';
+            modalVideo.style.display = 'none';
+        } else {
+            modalVideo.src = src;
+            modalVideo.style.display = 'block';
+            modalImage.style.display = 'none';
+        }
+        
+        modal.show();
+    }
+    
+    // Reset media modal when closed
+    document.getElementById('mediaModal').addEventListener('hidden.bs.modal', function() {
+        const modalImage = document.getElementById('mediaModalImage');
+        const modalVideo = document.getElementById('mediaModalVideo');
+        
+        modalImage.src = '';
+        modalVideo.src = '';
+        modalVideo.pause();
+        modalVideo.currentTime = 0;
+    });
+
+    // View functions for each data type
+    function viewEventDetails(eventId) {
+        const event = eventsData.find(e => e.id == eventId);
+        if (event) openDetailViewer(event, 'event');
+    }
+
+  function viewEditorDetails(editorId) {
+    const editor = editorsData.find(e => e.id == editorId);
+    if (editor) {
+        // Ensure the picture path is correct
+        if (editor.picture && !editor.picture.startsWith('/uploads/images/')) {
+            editor.picture = '/uploads/images/' + editor.picture;
+        }
+        openDetailViewer(editor, 'editor');
+    }
+}
+
+    function viewConferenceDetails(conferenceId) {
+        const conference = conferencesData.find(c => c.id == conferenceId);
+        if (conference) openDetailViewer(conference, 'conference');
+    }
+
+    function viewCulturalFestDetails(festId) {
+        const fest = culturalfestsData.find(f => f.id == festId);
+        if (fest) openDetailViewer(fest, 'culturalfest');
+    }
+
+    function viewEdcCellDetails(activityId) {
+        const activity = edc_cellData.find(a => a.id == activityId);
+        if (activity) openDetailViewer(activity, 'edc_activity');
+    }
+
+    function viewFacultyAchievementDetails(achievementId) {
+        const achievement = faculty_achivementsData.find(a => a.id == achievementId);
+        if (achievement) openDetailViewer(achievement, 'faculty_achievement');
+    }
+
+    function viewFacultyPublicationDetails(publicationId) {
+        const publication = faculty_publicationData.find(p => p.id == publicationId);
+        if (publication) openDetailViewer(publication, 'faculty_publication');
+    }
+
+    function viewIndustrialVisitDetails(visitId) {
+        const visit = industrial_visitsData.find(v => v.id == visitId);
+        if (visit) openDetailViewer(visit, 'industrial_visit');
+    }
+
+    function viewPdEmlDetails(programId) {
+        const program = pd_emlData.find(p => p.id == programId);
+        if (program) openDetailViewer(program, 'pd_eml');
+    }
+
+    function viewPlacementDetails(placementId) {
+        const placement = placementsData.find(p => p.id == placementId);
+        if (placement) openDetailViewer(placement, 'placement');
+    }
+
+    function viewRankRewardDetails(rewardId) {
+        const reward = ranks_rewardsData.find(r => r.id == rewardId);
+        if (reward) openDetailViewer(reward, 'rank_reward');
+    }
+
+    function viewSpecialEventDetails(eventId) {
+        const event = specialeventData.find(e => e.specialeventid == eventId);
+        if (event) openDetailViewer(event, 'special_event');
+    }
+
+    function viewSportDetails(sportId) {
+        const sport = sportsData.find(s => s.id == sportId);
+        if (sport) openDetailViewer(sport, 'sport');
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Srijan Magazine - Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-light: #6c8aff;
+            --secondary: #2c3e50;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2d3436;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --gold: #ffd700;
+            --silver: #c0c0c0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), 
+                        url('data:image/jpeg;base64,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');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #c4bbbb;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-container {
+            background: linear-gradient(145deg, rgba(251, 248, 248, 0.95), rgba(241, 236, 236, 0.95));
+        
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            height: 100%;
+            max-width: 500px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .login-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                to bottom right,
+                transparent 0%,
+                rgba(67, 97, 238, 0.1) 20%,
+                transparent 40%,
+                transparent 60%,
+                rgba(231, 76, 60, 0.1) 80%,
+                transparent 100%
+            );
+            transform: rotate(30deg);
+            animation: shine 8s infinite linear;
+            z-index: -1;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(30deg); }
+            100% { transform: translateX(100%) rotate(30deg); }
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .logo img {
+            max-width: 120px;
+            height: auto;
+            filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.2));
+            transition: transform 0.3s ease;
+        }
+
+        .logo img:hover {
+            transform: scale(1.05) rotate(5deg);
+        }
+
+        .logo h1 {
+            color: var(--primary);
+            margin-top: 15px;
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            position: relative;
+            display: inline-block;
+        }
+
+        .logo h1::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 3px;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            border-radius: 3px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: var(--dark);
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 14px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s;
+            background-color: rgba(255, 255, 255, 0.8);
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+            outline: none;
+            background-color: rgb(243, 234, 234);
+        }
+
+        .form-group i {
+            position: absolute;
+            right: 15px;
+            top: 40px;
+            color: var(--primary);
+            font-size: 18px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            padding: 16px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 15px;
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(67, 97, 238, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                to bottom right,
+                transparent 0%,
+                rgba(255, 255, 255, 0.3) 50%,
+                transparent 100%
+            );
+            transform: rotate(30deg);
+            animation: shine 3s infinite linear;
+        }
+
+        .action-links {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+
+        .action-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s;
+            position: relative;
+            padding-bottom: 3px;
+        }
+
+        .action-link:hover {
+            color: var(--accent);
+        }
+
+        .action-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background-color: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .action-link:hover::after {
+            width: 100%;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.98), rgba(245, 245, 245, 0.98));
+            padding: 35px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-content:hover {
+            transform: scale(1);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--accent);
+            transition: transform 0.3s ease;
+        }
+
+        .close-btn:hover {
+            transform: rotate(90deg);
+        }
+
+        footer {
+            background: linear-gradient(135deg, var(--secondary), #1a252f);
+            color: white;
+            padding: 30px 0 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(to right, var(--primary), var(--accent), var(--gold));
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .footer-content p {
+            margin-bottom: 12px;
+            font-size: 15px;
+            opacity: 0.9;
+        }
+
+        .footer-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .footer-social {
+            margin: 20px 0;
+        }
+
+        .footer-social a {
+            color: white;
+            margin: 0 10px;
+            font-size: 18px;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .footer-social a:hover {
+            color: var(--gold);
+            transform: translateY(-3px);
+        }
+
+        .footer-copyright {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        .footer-copyright span {
+            color: var(--gold);
+        }
+
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            color: white;
+            display: none;
+            animation: slideDown 0.3s ease-out;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .alert::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+        }
+
+        .alert-success {
+            background-color: var(--success);
+        }
+
+        .alert-success::before {
+            background-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .alert-danger {
+            background-color: var(--accent);
+        }
+
+        .alert-danger::before {
+            background-color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .login-container {
+                padding: 30px 20px;
+            }
+            
+            .logo img {
+                max-width: 100px;
+            }
+            
+            .logo h1 {
+                font-size: 1.8rem;
+            }
+            
+            .action-links {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .action-link {
+                text-align: center;
+            }
+        }
+
+        /* Floating animation for the login container */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .login-container {
+            animation: float 6s ease-in-out infinite;
+        }
+    </style>
+
+</head>
+<body>
+    <div class="container">
+        <div class="login-container">
+            <div class="logo">
+                <img src="/images/logo.jpeg" alt="Srijan Magazine Logo">
+                <h1>Srijan Magazine</h1>
+            </div>
+
+            <div id="errorAlert" class="alert alert-danger"></div>
+            <div id="successAlert" class="alert alert-success"></div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="userId">User ID</label>
+                    <input type="text" id="userId" name="userId" required>
+                    <i class="fas fa-user"></i>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                    <i class="fas fa-lock"></i>
+                </div>
+
+                <div class="form-group">
+                    <label for="userType">Login As</label>
+                    <select id="userType" name="userType" required>
+                        <option value="">Select User Type</option>
+                        <option value="admin">Admin</option>
+                        <option value="faculty">Faculty</option>
+                    </select>
+                    <i class="fas fa-user-tag"></i>
+                </div>
+
+                <button type="submit" class="btn">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+
+                <div class="action-links">
+                    <a href="#" class="action-link" id="forgotPasswordLink">
+                        <i class="fas fa-key"></i> Forgot Password?
+                    </a>
+                    <a href="#" class="action-link" id="newUserLink">
+                        <i class="fas fa-user-plus"></i> New User? Register
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgotPasswordModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeForgotPassword">&times;</span>
+            <h2 style="color: var(--primary); margin-bottom: 20px;">
+                <i class="fas fa-key"></i> Reset Password
+            </h2>
+            <form id="forgotPasswordForm">
+                <div class="form-group">
+                    <label for="resetUserId">User ID</label>
+                    <input type="text" id="resetUserId" name="resetUserId" required>
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="form-group">
+                    <label for="newPassword">New Password</label>
+                    <input type="password" id="newPassword" name="newPassword" required>
+                    <i class="fas fa-lock"></i>
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" required>
+                    <i class="fas fa-lock"></i>
+                </div>
+                <button type="submit" class="btn">
+                    <i class="fas fa-sync-alt"></i> Reset Password
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- New User Registration Modal -->
+    <div id="newUserModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeNewUser">&times;</span>
+            <h2 style="color: var(--primary); margin-bottom: 20px;">
+                <i class="fas fa-user-plus"></i> Register New User
+            </h2>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="regUserId">User ID</label>
+                    <input type="text" id="regUserId" name="regUserId" required>
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Password</label>
+                    <input type="password" id="regPassword" name="regPassword" required>
+                    <i class="fas fa-lock"></i>
+                </div>
+                <div class="form-group">
+                    <label for="regUserType">User Type</label>
+                    <select id="regUserType" name="regUserType" required>
+                        <option value="">Select User Type</option>
+                        <option value="admin">Admin</option>
+                        <option value="faculty">Faculty</option>
+                    </select>
+                    <i class="fas fa-user-tag"></i>
+                </div>
+                <div class="form-group">
+                    <label for="regFullName">Full Name</label>
+                    <input type="text" id="regFullName" name="regFullName" required>
+                    <i class="fas fa-signature"></i>
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Email</label>
+                    <input type="email" id="regEmail" name="regEmail" required>
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <button type="submit" class="btn">
+                    <i class="fas fa-user-edit"></i> Register
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-social">
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+            </div>
+            <p><i class="fas fa-map-marker-alt"></i>  Airport Road, DD Nagar, Gwalior</p>
+            <p><i class="fas fa-phone-alt"></i> Toll Free Number: 1800-123-4567</p>
+            <p><i class="fas fa-envelope"></i> Email: prestige.gwl@mail.com</p>
+            <p class="footer-copyright">
+                This website is designed  <i class="fas fa-student" style="color: var(--accent);"></i> by 
+                <span>Nishant Bhalla</span> & <span>Gautam Bansal</span>
+            </p>
+            <p class="footer-copyright">
+                &copy; 2025 <span>Srijan Magazine</span>. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // DOM Elements
+        const loginForm = document.getElementById('loginForm');
+        const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+        const newUserLink = document.getElementById('newUserLink');
+        const forgotPasswordModal = document.getElementById('forgotPasswordModal');
+        const newUserModal = document.getElementById('newUserModal');
+        const closeForgotPassword = document.getElementById('closeForgotPassword');
+        const closeNewUser = document.getElementById('closeNewUser');
+        const forgotPasswordForm = document.getElementById('forgotPasswordForm');
+        const registerForm = document.getElementById('registerForm');
+        const errorAlert = document.getElementById('errorAlert');
+        const successAlert = document.getElementById('successAlert');
+
+        // Show modals
+        forgotPasswordLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            forgotPasswordModal.style.display = 'flex';
+        });
+
+        newUserLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            newUserModal.style.display = 'flex';
+        });
+
+        // Close modals
+        closeForgotPassword.addEventListener('click', () => {
+            forgotPasswordModal.style.display = 'none';
+        });
+
+        closeNewUser.addEventListener('click', () => {
+            newUserModal.style.display = 'none';
+        });
+
+        // Close modals when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === forgotPasswordModal) {
+                forgotPasswordModal.style.display = 'none';
+            }
+            if (e.target === newUserModal) {
+                newUserModal.style.display = 'none';
+            }
+        });
+
+        // Login form submission - Updated version
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const form = e.target;
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const errorAlert = document.getElementById('errorAlert');
+            const successAlert = document.getElementById('successAlert');
+            
+            // Get form values
+            const userId = form.userId.value;
+            const password = form.password.value;
+            const userType = form.userType.value;
+
+            try {
+                // Show loading state
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Authenticating...';
+
+                // Send login request
+                const response = await fetch('/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId, password, userType })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || 'Login failed');
+                }
+
+                if (data.success) {
+                    showAlert(successAlert, `Welcome ${data.user?.fullName || 'User'}! Redirecting...`);
+                    setTimeout(() => {
+                        window.location.href = data.redirectUrl || (userType === 'admin' ? '/admin/dashboard' : '/dashboard');
+                    }, 1500);
+                }
+            } catch (error) {
+                showAlert(errorAlert, error.message);
+                console.error('Login error:', error);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Login';
+            }
+        });
+
+        // Forgot password form submission
+        forgotPasswordForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const userId = document.getElementById('resetUserId').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (newPassword !== confirmPassword) {
+                showAlert(errorAlert, 'Passwords do not match');
+                return;
+            }
+
+            try {
+                const response = await fetch('/auth/reset-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ userId, newPassword })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert(successAlert, 'Password reset successfully');
+                    forgotPasswordModal.style.display = 'none';
+                    forgotPasswordForm.reset();
+                } else {
+                    showAlert(errorAlert, data.message || 'Failed to reset password');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert(errorAlert, 'An error occurred. Please try again.');
+            }
+        });
+
+        // Registration form submission
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const userId = document.getElementById('regUserId').value;
+            const password = document.getElementById('regPassword').value;
+            const userType = document.getElementById('regUserType').value;
+            const fullName = document.getElementById('regFullName').value;
+            const email = document.getElementById('regEmail').value;
+
+            try {
+                const response = await fetch('/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ userId, password, userType, fullName, email })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert(successAlert, 'Registration successful! You can now login.');
+                    newUserModal.style.display = 'none';
+                    registerForm.reset();
+                } else {
+                    showAlert(errorAlert, data.message || 'Registration failed');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert(errorAlert, 'An error occurred. Please try again.');
+            }
+        });
+
+        // Helper function to show alerts
+        function showAlert(alertElement, message) {
+            alertElement.textContent = message;
+            alertElement.style.display = 'block';
+            
+            // Hide other alert
+            if (alertElement === errorAlert) {
+                successAlert.style.display = 'none';
+            } else {
+                errorAlert.style.display = 'none';
+            }
+            
+            // Hide alert after 5 seconds
+            setTimeout(() => {
+                alertElement.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

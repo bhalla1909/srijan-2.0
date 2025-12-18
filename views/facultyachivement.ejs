@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Achievements Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #2c3e50;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2d3436;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --gold: #f1c40f;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary));
+            color: white;
+            padding: 40px 0;
+            text-align: center;
+            margin-bottom: 30px;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .achievement-form {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-col {
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            outline: none;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .image-upload {
+            margin-top: 20px;
+        }
+
+        .image-preview-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        .image-preview {
+            width: 200px;
+            height: 200px;
+            object-fit: cover;
+            border: 3px solid var(--light);
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .upload-btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background: var(--primary);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .upload-btn:hover {
+            background: #2980b9;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .submit-btn {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+        }
+
+        .add-more-btn {
+            background: var(--warning);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .add-more-btn:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+        }
+
+        .achievements-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .achievement-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+
+        .achievement-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .achievement-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .achievement-content {
+            padding: 20px;
+        }
+
+        .achievement-faculty {
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+            color: var(--dark);
+            font-weight: 600;
+        }
+
+        .achievement-reward {
+            display: inline-block;
+            padding: 4px 10px;
+            background: var(--gold);
+            color: var(--dark);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .achievement-agency {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            color: #7f8c8d;
+        }
+
+        .achievement-agency i {
+            margin-right: 8px;
+            color: var(--primary);
+        }
+
+        .achievement-date {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #7f8c8d;
+        }
+
+        .achievement-date i {
+            margin-right: 8px;
+            color: var(--primary);
+        }
+
+        .achievement-description {
+            margin-bottom: 15px;
+            color: #34495e;
+        }
+
+        .achievement-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .view-btn {
+            background: var(--primary);
+            color: white;
+        }
+
+        .view-btn:hover {
+            background: #2980b9;
+        }
+
+        .edit-btn {
+            background: var(--warning);
+            color: white;
+        }
+
+        .edit-btn:hover {
+            background: #e67e22;
+        }
+
+        .delete-btn {
+            background: var(--accent);
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+
+        .ribbon {
+            position: absolute;
+            top: 10px;
+            right: -30px;
+            background: var(--gold);
+            color: var(--dark);
+            padding: 5px 30px;
+            transform: rotate(45deg);
+            font-weight: 600;
+            font-size: 0.8rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .achievements-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- <header>
+        <div class="container">
+            <h1><i class="fas fa-trophy"></i> Faculty Achievements</h1>
+            <p class="subtitle">Recognize and celebrate faculty accomplishments</p>
+        </div>
+    </header> -->
+
+    <div class="container">
+        <form id="achievementForm" class="achievement-form">
+            <div class="form-group">
+                <label for="achievementId">Achievement ID</label>
+                <input type="text" id="achievementId" name="achievementId" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="facultyName">Faculty Name</label>
+                        <input type="text" id="facultyName" name="facultyName" required>
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="rewardName">Reward Name</label>
+                        <input type="text" id="rewardName" name="rewardName" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="agencyName">Awarding Agency Name</label>
+                <input type="text" id="agencyName" name="agencyName" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="achievementDate">Date of Achievement</label>
+                        <input type="date" id="achievementDate" name="achievementDate" required>
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label>Upload Certificate/Photo</label>
+                        <input type="file" id="achievementImage" class="file-input" accept="image/*">
+                        <label for="achievementImage" class="upload-btn">
+                            <i class="fas fa-camera"></i> Select Image
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="achievementDescription">Achievement Description</label>
+                <textarea id="achievementDescription" name="achievementDescription" required></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn">
+                <i class="fas fa-save"></i> Save Achievement
+            </button>
+
+            <button type="button" class="add-more-btn" id="addMoreBtn">
+                <i class="fas fa-plus"></i> Add Another Achievement
+            </button>
+        </form>
+
+        <h2 style="margin-bottom: 20px; color: var(--dark);">Faculty Achievements</h2>
+        <div class="achievements-list" id="achievementsList">
+            <!-- Achievement cards will be dynamically inserted here -->
+        </div>
+    </div>
+
+    <script>
+        // Array to store achievements
+        let achievements = [];
+        let isFirstAchievement = true;
+
+        // DOM elements
+        const achievementForm = document.getElementById('achievementForm');
+        const imageInput = document.getElementById('achievementImage');
+        const imagePreview = document.createElement('img');
+        imagePreview.className = 'image-preview';
+        document.querySelector('.image-preview-container').appendChild(imagePreview);
+        const achievementsList = document.getElementById('achievementsList');
+        const addMoreBtn = document.getElementById('addMoreBtn');
+        const achievementDateInput = document.getElementById('achievementDate');
+
+        // Set default date to today
+        const today = new Date().toISOString().split('T')[0];
+        achievementDateInput.value = today;
+
+        // Handle image upload and preview
+        imageInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    imagePreview.style.display = 'block';
+                }
+                
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Form submission
+        achievementForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form values
+            const id = document.getElementById('achievementId').value;
+            const faculty = document.getElementById('facultyName').value;
+            const reward = document.getElementById('rewardName').value;
+            const agency = document.getElementById('agencyName').value;
+            const date = document.getElementById('achievementDate').value;
+            const description = document.getElementById('achievementDescription').value;
+            const image = imagePreview.src || '';
+            
+            // Create new achievement object
+            const newAchievement = {
+                id: id,
+                faculty_name: faculty,
+                reward_name: reward,
+                awarding_agencyname: agency,
+                date: date,
+                description: description,
+                picture: image
+            };
+            
+            // Add to our array (in real app, this would be an API call)
+            achievements.push(newAchievement);
+            
+            // Refresh the display
+            displayAchievements();
+            
+            // Reset form
+            achievementForm.reset();
+            imagePreview.style.display = 'none';
+            achievementDateInput.value = today;
+            
+            // Show success message
+            alert('Achievement added successfully!');
+            
+            // After first achievement is added, show "Add More" button
+            if (isFirstAchievement) {
+                isFirstAchievement = false;
+                addMoreBtn.style.display = 'block';
+            }
+        });
+
+        // Add More Achievements button
+        addMoreBtn.addEventListener('click', function() {
+            // Reset form for new entry
+            achievementForm.reset();
+            imagePreview.style.display = 'none';
+            achievementDateInput.value = today;
+            
+            // Scroll to form
+            document.querySelector('.achievement-form').scrollIntoView({ behavior: 'smooth' });
+            
+            // Focus on first field
+            document.getElementById('achievementId').focus();
+        });
+
+        // Display all achievements
+        function displayAchievements() {
+            achievementsList.innerHTML = '';
+            
+            if (achievements.length === 0) {
+                achievementsList.innerHTML = '<p style="grid-column:1/-1; text-align:center; color:#7f8c8d;">No achievements added yet</p>';
+                return;
+            }
+            
+            achievements.forEach((achievement, index) => {
+                const card = document.createElement('div');
+                card.className = 'achievement-card';
+                
+                // Format date
+                const formattedDate = new Date(achievement.date).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+                
+                card.innerHTML = `
+                    <div class="ribbon">AWARD</div>
+                    <img src="${achievement.picture || 'https://via.placeholder.com/400x200?text=Certificate'}" alt="Achievement Certificate" class="achievement-image">
+                    <div class="achievement-content">
+                        <h3 class="achievement-faculty">${achievement.faculty_name}</h3>
+                        <span class="achievement-reward">${achievement.reward_name}</span>
+                        <div class="achievement-agency">
+                            <i class="fas fa-university"></i>
+                            <span>${achievement.awarding_agencyname}</span>
+                        </div>
+                        <div class="achievement-date">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>${formattedDate}</span>
+                        </div>
+                        <p class="achievement-description">${achievement.description.substring(0, 120)}...</p>
+                        <div class="achievement-actions">
+                            <button class="action-btn view-btn" data-index="${index}">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                            <button class="action-btn edit-btn" data-index="${index}">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="action-btn delete-btn" data-index="${index}">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                achievementsList.appendChild(card);
+            });
+            
+            // Add event listeners to action buttons
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = this.getAttribute('data-index');
+                    viewAchievementDetails(index);
+                });
+            });
+            
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = this.getAttribute('data-index');
+                    editAchievement(index);
+                });
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = this.getAttribute('data-index');
+                    deleteAchievement(index);
+                });
+            });
+        }
+
+        // View achievement details
+        function viewAchievementDetails(index) {
+            const achievement = achievements[index];
+            const formattedDate = new Date(achievement.date).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            let imageHTML = achievement.picture ? 
+                `<img src="${achievement.picture}" style="max-width:100%; margin:10px 0; border-radius:8px;">` : 
+                'No image available';
+            
+            alert(`Achievement Details:\n\nID: ${achievement.id}\nFaculty: ${achievement.faculty_name}\nReward: ${achievement.reward_name}\nAgency: ${achievement.awarding_agencyname}\nDate: ${formattedDate}\n\nDescription:\n${achievement.description}\n\nCertificate/Photo:\n${imageHTML}`);
+        }
+
+        // Edit achievement
+        function editAchievement(index) {
+            alert('Edit functionality would be implemented here in a real application');
+            // In a real app, this would populate the form with the achievement data
+        }
+
+        // Delete achievement
+        function deleteAchievement(index) {
+            if (confirm('Are you sure you want to delete this achievement?')) {
+                achievements.splice(index, 1);
+                displayAchievements();
+                
+                // If no achievements left, hide "Add More" button
+                if (achievements.length === 0) {
+                    isFirstAchievement = true;
+                    addMoreBtn.style.display = 'none';
+                }
+            }
+        }
+
+        // Initial display
+        displayAchievements();
+    </script>
+</body>
+</html>
